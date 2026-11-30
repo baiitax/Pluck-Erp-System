@@ -13,6 +13,17 @@ const eslintConfig = defineConfig([
         { prefer: "type-imports", fixStyle: "inline-type-imports" },
       ],
       "no-console": ["warn", { allow: ["warn", "error", "info"] }],
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "lucide-react",
+              message: "Use react-icons (e.g. react-icons/lu) instead of lucide-react (Wave 1D standard).",
+            },
+          ],
+        },
+      ],
     },
   },
   globalIgnores([

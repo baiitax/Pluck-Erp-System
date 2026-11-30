@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { LuSearch as Search } from "react-icons/lu";
 
 import { Input, Label, Select } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";

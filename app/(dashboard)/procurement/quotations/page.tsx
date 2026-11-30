@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FileSearch } from "lucide-react";
+import { LuFileSearch as FileSearch } from "react-icons/lu";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { FilterBar, type FilterField } from "@/components/shared/filter-bar";

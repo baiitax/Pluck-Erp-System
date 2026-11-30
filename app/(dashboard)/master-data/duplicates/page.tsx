@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CopyCheck, ShieldAlert } from "lucide-react";
+import { LuCopyCheck as CopyCheck, LuShieldAlert as ShieldAlert } from "react-icons/lu";
 
 import { RecordFormDialog } from "@/components/master-data/record-form-dialog";
 import { EmptyState } from "@/components/shared/empty-state";

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Building2, History, Landmark, MapPin, Package, ShieldCheck, Users } from "lucide-react";
+import { LuBuilding2 as Building2, LuHistory as History, LuLandmark as Landmark, LuMapPin as MapPin, LuPackage as Package, LuShieldCheck as ShieldCheck, LuUsers as Users } from "react-icons/lu";
 
 import { ConfirmActionButton } from "@/components/master-data/confirm-action-button";
 import { DetailList } from "@/components/master-data/detail-list";

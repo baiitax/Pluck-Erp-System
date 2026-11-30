@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Warehouse } from "lucide-react";
+import { LuWarehouse as Warehouse } from "react-icons/lu";
 
 import { RecordFormDialog } from "@/components/master-data/record-form-dialog";
 import { EmptyState } from "@/components/shared/empty-state";

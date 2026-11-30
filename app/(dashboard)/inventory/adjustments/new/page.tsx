@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { LuArrowLeft as ArrowLeft } from "react-icons/lu";
 
 import { ActionForm } from "@/components/shared/action-form";
 import { LotLinesEditor } from "@/components/inventory/lot-lines-editor";

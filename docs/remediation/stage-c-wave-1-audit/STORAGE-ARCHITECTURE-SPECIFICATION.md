@@ -1,0 +1,25 @@
+# Workstream C — Supabase Private Storage Architecture Specification (`DEF-009`)
+
+**Current Verified State (`baiitax/Pluck-Agro-ERP @ 68302a6`):** **`0` Supabase Storage buckets** exist across all `83` migrations (`DEF-009`). Existing metadata tables (`supplier_documents` in `0031`, `customer_documents` in `0032`, `procurement_documents` in `0048`) have no backing private buckets or signed-URL upload/download services!  
+*Specification ONLY — zero buckets created during Stage C.*
+
+## 1. Four Mandatory Private Storage Buckets (`public = false` on ALL 4)
+
+| Attribute | 1. `export-trade-docs` | 2. `operational-docs` | 3. `financial-docs` | 4. `staff-records` |
+|---|---|---|---|---|
+| **Business Purpose** | International export compliance & shipping files (fixes legacy `SEC-003` webroot RCE) | Warehouse, receiving, production & dispatch proof documents | Treasury authorizations, payment vouchers & financial supporting docs | HR identity records, staff ID photos & generated Staff ID PDFs |
+| **Document Categories** | Bills of Lading (BL), NXP forms, Certificates of Origin, Phytosanitary, Packing Lists, Quality CoAs, Export Invoices | Signed GRNs, Signed Waybills, Weighbridge Slips, Physical Stock Count Sheets, Waste Sale Slips | Approved Bank Instruction Letters, Wire Confirmations, Expense Receipts, Payout Receipts, Investor Statements, Asset Invoices | Staff Passport Photos, Generated Staff ID PDFs, Signed Offer/Employment Docs |
+| **Upload Permissions** | `export.manage`, `sales.po.manage`, `quality.certificate.issue` | `raw_stock.receive`, `dispatch.create`, `inventory.reconcile`, `production.log.create` | `banking.instructions.create`, `expenses.create`, `payables.manage`, `payments.record`, `assets.manage` | `employees.employee.create`, `employees.employee.update` |
+| **Read Permissions** | `export.view`, `sales.view`, `reports.financial.view`, `auditor` | `inventory.view`, `dispatch.view`, `production.view`, `reports.operational.view`, `auditor` | `banking.view`, `expenses.view`, `payables.view`, `reports.financial.view`, `auditor` *(restricted strictly to Management/Finance/Auditor!)* | `employees.employee.view` OR own `employee_id` (`OWN_RECORDS`) |
+| **Update Permissions** | **IMMUTABLE OBJECTS** (re-upload creates new version row; old object never overwritten silently) | **IMMUTABLE OBJECTS** (versioned replacement only) | **IMMUTABLE OBJECTS** (strict financial immutability) | Versioned replacement (`employees.employee.update`) |
+| **Delete Permissions** | **DENIED FOR ALL ROLES** (soft-archive in `public.documents` with reason; hard purge only via legal retention job) | **DENIED** (soft-archive only) | **DENIED** (strict 7-year statutory retention) | **DENIED** (soft-archive on termination; retain audit history) |
+| **Max File Size** | `15 MB` (multi-page scanned BLs/NXP) | `10 MB` | `10 MB` | `5 MB` |
+| **Allowed MIME Types** | `application/pdf`, `image/jpeg`, `image/png` | `application/pdf`, `image/jpeg`, `image/png` | `application/pdf`, `image/jpeg`, `image/png` | `application/pdf`, `image/jpeg`, `image/png`, `image/webp` |
+| **Object Naming Strategy** | `{entity_type}/{entity_uuid}/{yyyy}/{mm}/{doc_uuid}.{ext}` (never raw user filename!) | `{entity_type}/{entity_uuid}/{yyyy}/{mm}/{doc_uuid}.{ext}` | `{entity_type}/{entity_uuid}/{yyyy}/{mm}/{doc_uuid}.{ext}` | `employees/{employee_uuid}/{doc_uuid}.{ext}` |
+| **Retention Policy (`PROPOSED`)** | `7 years` (export/customs statutory audit) | `7 years` | `7 years` (tax/financial audit) | Duration of employment + `7 years` |
+
+## 2. Metadata, Upload/Download Security & `storage.objects` RLS Specification
+1. **Unified Metadata Table (`public.documents`):** Stores `id`, `bucket_id`, `storage_path`, `original_filename` (sanitized), `mime_type`, `byte_size`, `sha256_checksum`, `entity_type`, `entity_id`, `document_category`, `version_no`, `is_archived`, `uploaded_by`, `uploaded_at` (linked seamlessly with existing `supplier_documents`/`customer_documents`/`procurement_documents`).
+2. **Signed Upload Flow (Zero Direct Unvalidated Uploads):** Server Action calls `requirePermission()` → validates MIME allowlist, extension match, & max size → inserts pending `public.documents` metadata → mints short-lived (`120s`) Supabase signed upload URL → browser uploads directly to private Storage → completion action verifies uploaded object metadata & records `document.uploaded` in `audit_logs`.
+3. **Signed Download Flow (Eliminates `SEC-004`):** Route Handler `/api/documents/download/[docId]` verifies `requirePermission()` + RLS read on parent entity → mints short-lived (`<= 300s`) signed download URL (or streams with `Content-Disposition: attachment; X-Content-Type-Options: nosniff`) → logs `document.downloaded` in `audit_logs`.
+4. **`storage.objects` RLS Policies:** Deny `anon` completely; permit `SELECT`/`INSERT` ONLY when `private.is_active_principal()` passes (including `DEF-003`/`DEF-004`/`AD-03` AAL2!) AND caller holds the bucket's exact permission; explicitly DENY `UPDATE` and `DELETE` on `storage.objects` for all `authenticated` users.

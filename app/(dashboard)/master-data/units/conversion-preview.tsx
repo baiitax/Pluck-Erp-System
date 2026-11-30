@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { ArrowRight } from "lucide-react";
+import { LuArrowRight as ArrowRight } from "react-icons/lu";
 
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/input";

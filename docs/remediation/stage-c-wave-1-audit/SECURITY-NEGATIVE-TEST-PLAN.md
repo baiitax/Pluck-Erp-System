@@ -1,0 +1,20 @@
+# Authenticated Security & Negative-Access Test Plan (Workstream A6)
+
+## 1. Mandatory Test Personas (`11` Distinct Security Contexts)
+| # | Persona | Expected Positive Access | Mandatory Negative-Access Assertions (MUST FAIL CLOSED) |
+|---|---|---|---|
+| 1 | **Anonymous (Unauthenticated)** | `/login`, `/forgot-password`, `/api/health` ONLY | `401`/redirect on `/management/**`, `/operations/**`, `/api/audit-logs/export`, `/api/documents/**`; PostgREST `anon` returns `0` rows on all `137+` business tables & `4` Storage buckets. |
+| 2 | **Normal Operations Employee (`factory_operator`)** | `/operations/**` operational views granted to role | Blocked (`403`/redirect) from `/management/**`; PostgREST `SELECT` on `bank_accounts`, `payables`, `audit_logs`, `role_permissions` returns `0` rows; `INSERT`/`UPDATE` rejected by RLS. |
+| 3 | **Department-Restricted User (`DEPARTMENT` scope)** | Records where `department_id = caller.department_id` | `SELECT`/`UPDATE` on another department's requisitions/expenses/employees returns `0` rows / RLS error. |
+| 4 | **Location / Warehouse-Restricted User (`LOCATION`/`WAREHOUSE` scope)** | Records for assigned `site_id` / `warehouse_id` | `SELECT`/`INSERT`/`UPDATE` on Warehouse B lots, movements, counts, transfers, or Site B dispatches fails RLS. |
+| 5 | **Own / Assigned-Record User (`OWN_RECORDS` / `ASSIGNED_RECORDS`)** | Own drafts / assigned NCRs or tickets | Attempting to read/edit another user's draft or unassigned ticket/inspection fails RLS; expired delegation fails RLS. |
+| 6 | **Manager (`general_manager` — AAL2 Verified)** | Management & Operations oversight within delegated limits | Cannot self-approve own requisition/log/expense (`SoD`); cannot exceed `approval_limits.maximum_amount`; cannot self-assign roles (`private.block_self_role_assignment`). |
+| 7 | **Privileged User at `AAL1` (Pre-MFA)** | `/auth/mfa-setup` or `/auth/mfa-verify` ONLY | Blocked from all `/management/**`, `/operations/**`, Server Actions, AND direct PostgREST queries (`private.is_active_principal()` rejects `aal1` for `requires_mfa = true`). |
+| 8 | **Privileged User at `AAL2` (`super_administrator`)** | Full authorized portal & admin actions | Still blocked from mutating/deleting `audit_logs` (`block_audit_mutation`), self-elevating roles, or bypassing `SoD` without audited override. |
+| 9 | **Terminated / Suspended / Resigned Employee (`DEF-004`)** | NONE | Immediate denial at Next.js AND direct PostgREST with previously issued unexpired JWT; DB trigger confirmed `profiles.account_status` + `sessions_valid_after` + `user_roles.is_active=false`. |
+| 10 | **Revoked Session User (`DEF-003`)** | NONE on old JWT; allowed ONLY on fresh post-revocation JWT | Old JWT (`iat < sessions_valid_after`) rejected at RLS **EVEN AFTER the same user logs in fresh on a second device** (proving `lastSignInAt` bug is permanently eliminated!). |
+| 11 | **Privilege-Escalation Attacker** | Self profile non-privileged fields ONLY | Attempting to `UPDATE profiles SET is_active=true, account_status='active', sessions_valid_after='epoch'` rejected/stripped by `guard_profile_privileged_columns()`; calling Phase 0/1 read services directly without permission throws `ForbiddenError` (`DEF-018`). |
+
+## 2. Two-Tier Execution Strategy (Why PGlite Alone Is Insufficient)
+- **Tier 1 — Fast Local PGlite Suite (`tests/database/*.test.ts`):** Runs all migrations `0001`–`latest` from scratch, injects simulated `request.jwt.claims` (`sub`, `iat`, `aal`) via `set_config`, and tests 100% of RLS policies, `SECURITY DEFINER` `search_path` invariants, SoD triggers, and scope helpers on every PR.
+- **Tier 2 — Real Supabase Local (`supabase start` Docker / Ephemeral Staging Postgres + GoTrue + Storage):** Required for Wave 1B exit because **PGlite does NOT execute GoTrue JWT minting, refresh-token revocation, TOTP MFA AAL1→AAL2 upgrades, PostgREST schema exposure, or `storage.objects` signed-URL verification**. Authenticated Playwright E2E specs (`DEF-008`) MUST run against real local Supabase!

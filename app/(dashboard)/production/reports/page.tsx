@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Factory, Scale } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuFactory as Factory, LuScale as Scale } from "react-icons/lu";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";

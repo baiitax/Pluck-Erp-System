@@ -1,5 +1,7 @@
 import "server-only";
 
+import { requirePermission } from "@/services/authorization";
+
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { AccountActivity, AccountStatus, Employee, Profile } from "@/types/database.types";
 
@@ -35,6 +37,7 @@ export type UserQuery = {
 };
 
 export async function getUserAccounts(): Promise<UserAccountRow[]> {
+  await requirePermission("access.accounts.view");
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("profiles")
@@ -56,6 +59,7 @@ export async function getUserAccountsPage(query: UserQuery = {}): Promise<{
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
 
+  await requirePermission("access.accounts.view");
   const supabase = await createSupabaseServerClient();
   let request = supabase
     .from("profiles")
@@ -86,6 +90,7 @@ export async function getUserAccountsPage(query: UserQuery = {}): Promise<{
 }
 
 export async function getUserAccount(id: string): Promise<UserAccountRow | null> {
+  await requirePermission("access.accounts.view");
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("profiles")
@@ -97,6 +102,7 @@ export async function getUserAccount(id: string): Promise<UserAccountRow | null>
 }
 
 export async function getAccountActivityFor(userId: string): Promise<AccountActivity[]> {
+  await requirePermission("access.accounts.view");
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("account_activity")
@@ -113,6 +119,7 @@ export async function getAccountActivityFor(userId: string): Promise<AccountActi
 export async function getUnlinkedEmployees(): Promise<
   Pick<Employee, "id" | "employee_number" | "first_name" | "last_name" | "email" | "employment_status">[]
 > {
+  await requirePermission("access.accounts.view");
   const supabase = await createSupabaseServerClient();
   const [employeesResult, profilesResult] = await Promise.all([
     supabase

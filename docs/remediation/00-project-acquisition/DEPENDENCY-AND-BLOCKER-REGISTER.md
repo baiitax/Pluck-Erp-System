@@ -1,0 +1,10 @@
+# Dependency & Blocker Register
+
+| Blocker ID | Priority | Blocker Summary | Blocks Which Phases / Activities | Independent Work That CAN Safely Proceed |
+|---|---|---|---|---|
+| `BLK-01` (`Q-01`, `DEF-001`, `SEC-001`) | **P0** | Public exposure of both GitHub repos (`pluck_erp` & `Pluck-Agro-ERP`) with SQL dump & live account credentials | Any live/staging cloud connection, production cutover, Phase 15 | Local read-only audits, documentation remediation, offline architecture |
+| `BLK-02` (`AD-01`, `DEF-023`) | **P1** | Undecided implementation baseline: Refactor/extend `Pluck-Agro-ERP` vs. clean rebuild from Phase 01 blueprint | Phase 02–Phase 11 code & migration execution | Documentation fixes (`DEF-024`–`DEF-026`), stakeholder review |
+| `BLK-03` (`Q-03`–`Q-08`, `Q-13`, `DISC-01`–`10`) | **P1** | Unresolved business calculations: Stone Gum 80%/Tsaki yield, Pending logs in stock, Raw approval gate, Waste double-counting & prices, Transfer unification, Balance Sheet policies, 22 MT payload | Final SQL views/RPCs in Phase 02, Phase 06–11 valuation/reporting | Core Auth/RLS (`Phase 03`), UI Shell/Design System (`Phase 04`), Master Data (`Phase 05`), Storage buckets, PDF engine scaffold |
+| `BLK-04` (`Q-02`, `Q-09`, `Q-10`, `Q-11`) | **P1** | Stale MySQL dump (`2026-09-01`), `16` orphan `payment_records`, `5/5` zeroed `bank_instructions_logs`, `7` empty + `8` missing tables | Phase 12 Legacy Data Migration & final retirement of `Q-11` modules | ETL validator & dry-run harness on existing dump (with explicit exception register) |
+| `BLK-05` (`Q-14`, `AD-03`) | **P1** | Approval of 9-role RBAC expansion & MFA policy for Directors/Finance | Phase 03 production role seeding & MFA enforcement | Technical RLS hardening (`DEF-003`, `DEF-004`, `DEF-010`) |
+| `BLK-06` (`DEF-002`, `AD-02`, `RSK-008`) | **P1** | Always-on Supabase Pro Tier approval, live DB migration sync, and Vercel connector access scope | Staging/Production deployment readiness (Phase 15) | Local PGlite + local Supabase + local Playwright E2E testing |

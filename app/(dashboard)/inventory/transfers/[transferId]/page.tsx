@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Truck } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuTruck as Truck } from "react-icons/lu";
 
 import { ActionButton, ActionForm } from "@/components/shared/action-form";
 import { EmptyState } from "@/components/shared/empty-state";

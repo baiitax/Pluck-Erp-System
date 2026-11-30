@@ -24,7 +24,13 @@ function isPublicPath(pathname: string): boolean {
 
 export default async function proxy(request: NextRequest) {
   if (!isEnvironmentConfigured()) {
-    // Nothing to protect yet: render the pages so the operator sees the configuration error.
+    // DEF-011: Fail closed in production so missing environment configuration never exposes protected routes.
+    if (process.env.NODE_ENV === "production" && !isPublicPath(request.nextUrl.pathname)) {
+      return new NextResponse("ERP authentication environment is not configured.", {
+        status: 503,
+        headers: { "content-type": "text/plain; charset=utf-8" },
+      });
+    }
     return NextResponse.next();
   }
 

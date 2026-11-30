@@ -1,5 +1,7 @@
 import "server-only";
 
+import { requirePermission } from "@/services/authorization";
+
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { AuditCategory, AuditLog, AuditSeverity } from "@/types/database.types";
 
@@ -71,6 +73,7 @@ export async function getAuditEvents(query: AuditQuery = {}): Promise<{
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
 
+  await requirePermission("governance.audit.view");
   const supabase = await createSupabaseServerClient();
   const base = supabase.from("audit_logs").select(SELECT, { count: "exact" });
   const filtered = applyFilters(base, query);
@@ -84,6 +87,7 @@ export async function getAuditEvents(query: AuditQuery = {}): Promise<{
 }
 
 export async function getAuditEvent(id: string): Promise<AuditRow | null> {
+  await requirePermission("governance.audit.view");
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("audit_logs")
@@ -98,6 +102,7 @@ export type AuditExportRow = AuditLog;
 
 /** Streams up to `limit` events for CSV export. Exporting requires governance.audit.export. */
 export async function getAuditEventsForExport(query: AuditQuery, limit = 5000): Promise<AuditExportRow[]> {
+  await requirePermission("governance.audit.export");
   const supabase = await createSupabaseServerClient();
   const base = supabase.from("audit_logs").select("*");
   const { data, error } = await applyFilters(base, query)

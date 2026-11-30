@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { LuPanelLeftClose as PanelLeftClose, LuPanelLeftOpen as PanelLeftOpen } from "react-icons/lu";
 
 import { BrandMark } from "@/components/layout/brand-mark";
 import { APP_CONFIG } from "@/config/app.config";

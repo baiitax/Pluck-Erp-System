@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MailPlus, KeyRound, ShieldAlert } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuMailPlus as MailPlus, LuKeyRound as KeyRound, LuShieldAlert as ShieldAlert } from "react-icons/lu";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";

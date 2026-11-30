@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Loader2, KeyRound, MailPlus, ShieldPlus, ShieldX, UserCheck, UserX } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuKeyRound as KeyRound, LuMailPlus as MailPlus, LuShieldPlus as ShieldPlus, LuShieldX as ShieldX, LuUserCheck as UserCheck, LuUserX as UserX } from "react-icons/lu";
 import { toast } from "sonner";
 
 import { Alert } from "@/components/ui/alert";

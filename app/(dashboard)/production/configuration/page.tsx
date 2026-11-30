@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ClipboardList, FlaskConical, GitBranch, Layers, Scale } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuClipboardList as ClipboardList, LuFlaskConical as FlaskConical, LuGitBranch as GitBranch, LuLayers as Layers, LuScale as Scale } from "react-icons/lu";
 
 import {
   createDeclaredInputAction,

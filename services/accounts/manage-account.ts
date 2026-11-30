@@ -455,9 +455,13 @@ export async function resendInvitation(input: unknown, meta: RequestMeta = {}): 
 }
 
 /**
- * Revokes every existing session for an account by stamping `sessions_valid_after`.
- * `resolveCurrentPrincipal()` rejects any session issued before that instant, so a stolen or
- * forgotten session stops working on the very next request.
+ * Revokes every existing session for an account by:
+ *  1. Stamping `sessions_valid_after` +1s ahead (preventing same-second JWT clock skew);
+ *  2. Calling Supabase GoTrue Admin global sign-out so refresh tokens are also invalidated;
+ *  3. Recording immutable audit and account activity entries.
+ *
+ * Both PostgreSQL RLS (`private.current_profile_id()`) and `resolveCurrentPrincipal()`
+ * reject any JWT whose `iat < sessions_valid_after` (DEF-003).
  */
 export async function revokeAccountSessions(input: unknown, meta: RequestMeta = {}): Promise<Profile> {
   const actor = await requirePermission("access.accounts.revoke");
@@ -472,20 +476,88 @@ export async function revokeAccountSessions(input: unknown, meta: RequestMeta = 
   if (readError) throw new Error(readError.message);
   if (!profile) throw new AppError("NOT_FOUND", "That account does not exist.");
 
-  const now = new Date().toISOString();
+  const nowIso = new Date().toISOString();
+  // Advance valid-after by 1 second to prevent same-second JWT `iat` ambiguity.
+  const validAfterIso = new Date(Math.ceil(Date.now() / 1000) * 1000 + 1000).toISOString();
   const { data, error } = await supabase
     .from("profiles")
-    .update({ sessions_valid_after: now, sessions_revoked_at: now, sessions_revoked_by: actor.user.id })
+    .update({
+      sessions_valid_after: validAfterIso,
+      sessions_revoked_at: nowIso,
+      sessions_revoked_by: actor.user.id,
+    })
     .eq("id", payload.userId)
     .select("*")
     .single<Profile>();
   if (error) throw new Error(error.message);
 
   const admin = createSupabaseAdminClient();
+
+  // W1E-005 (DEF-003): Actually terminate GoTrue sessions & refresh tokens so revoked clients
+  // cannot use a stolen refresh token to mint a fresh JWT with `iat > sessions_valid_after`.
+  let gotrueRefreshTokensRevoked = false;
+  let revocationMethod: "auth_sessions_rpc" | "admin_ban_cycle" | "db_cutoff_only" = "db_cutoff_only";
+  let deletedSessions = 0;
+  let deletedRefreshTokens = 0;
+  let revocationError: string | null = null;
+
+  try {
+    const rpcResult = await (admin as unknown as {
+      rpc: (
+        fn: string,
+        args: Record<string, unknown>,
+      ) => Promise<{
+        data:
+          | Array<{ deleted_sessions: number; deleted_refresh_tokens: number }>
+          | { deleted_sessions: number; deleted_refresh_tokens: number }
+          | null;
+        error: { message: string } | null;
+      }>;
+    }).rpc("admin_revoke_user_sessions", { p_user_id: payload.userId });
+
+    if (!rpcResult.error && rpcResult.data) {
+      const row = Array.isArray(rpcResult.data) ? rpcResult.data[0] : rpcResult.data;
+      deletedSessions = Number(row?.deleted_sessions ?? 0);
+      deletedRefreshTokens = Number(row?.deleted_refresh_tokens ?? 0);
+      gotrueRefreshTokensRevoked = true;
+      revocationMethod = "auth_sessions_rpc";
+    } else {
+      revocationError = rpcResult.error?.message ?? "admin_revoke_user_sessions RPC unavailable";
+    }
+  } catch (err) {
+    revocationError = err instanceof Error ? err.message : "RPC revocation exception";
+  }
+
+  // Fallback: if direct auth.sessions RPC failed, invoke GoTrue Admin short ban/unban cycle
+  // which forces GoTrue to invalidate active refresh sessions.
+  if (!gotrueRefreshTokensRevoked) {
+    try {
+      const ban = await admin.auth.admin.updateUserById(payload.userId, { ban_duration: "1s" });
+      if (!ban.error) {
+        const unban = await admin.auth.admin.updateUserById(payload.userId, { ban_duration: "none" });
+        if (!unban.error) {
+          gotrueRefreshTokensRevoked = true;
+          revocationMethod = "admin_ban_cycle";
+          revocationError = null;
+        } else {
+          revocationError = unban.error.message;
+        }
+      } else {
+        revocationError = ban.error.message;
+      }
+    } catch (err) {
+      revocationError = err instanceof Error ? err.message : "GoTrue admin ban cycle failed";
+    }
+  }
+
+  if (revocationError) {
+    console.error("[pluck-erp] GoTrue refresh-token revocation warning", revocationError);
+  }
+
   await logActivity(admin, {
     userId: payload.userId,
     activityType: "sessions_revoked",
-    description: `All sessions revoked. Reason: ${payload.reason}`,
+    description: `All sessions revoked (${revocationMethod}). Reason: ${payload.reason}`,
     meta,
   });
 
@@ -499,8 +571,15 @@ export async function revokeAccountSessions(input: unknown, meta: RequestMeta = 
     entityType: "profile",
     entityId: payload.userId,
     description: `Revoked all active sessions. Reason: ${payload.reason}`,
-    newValues: { sessions_valid_after: now },
-    metadata: { reason: payload.reason },
+    newValues: { sessions_valid_after: validAfterIso },
+    metadata: {
+      reason: payload.reason,
+      gotrue_refresh_tokens_revoked: gotrueRefreshTokensRevoked,
+      revocation_method: revocationMethod,
+      deleted_sessions: deletedSessions,
+      deleted_refresh_tokens: deletedRefreshTokens,
+      revocation_error: revocationError,
+    },
     requestId: meta.requestId ?? null,
     ipAddress: meta.ipAddress ?? null,
     userAgent: meta.userAgent ?? null,
@@ -508,6 +587,72 @@ export async function revokeAccountSessions(input: unknown, meta: RequestMeta = 
 
   revalidatePath(`/administration/users/${payload.userId}`);
   return data;
+}
+
+/**
+ * AD-03 Audited MFA Recovery Service:
+ * Allows an authorized administrator (never self!) to clear enrolled TOTP factors for a locked-out
+ * privileged user, simultaneously revoking all sessions so the user must re-authenticate and
+ * re-enroll MFA at `/auth/mfa-setup` before regaining ERP access.
+ */
+export async function resetUserMfaFactors(
+  input: { userId: string; reason: string },
+  meta: RequestMeta = {},
+): Promise<{ clearedFactorCount: number }> {
+  const actor = await requirePermission("access.accounts.revoke");
+  const payload = revokeSessionsSchema.parse(input);
+
+  if (payload.userId === actor.user.id) {
+    throw new AppError("FORBIDDEN", "You cannot reset your own MFA factors. Request another administrator.");
+  }
+
+  const admin = createSupabaseAdminClient();
+  const mfaAdmin = (
+    admin.auth.admin as unknown as {
+      mfa?: {
+        listFactors: (params: { userId: string }) => Promise<{
+          data: { factors?: Array<{ id: string }> } | null;
+          error: { message: string } | null;
+        }>;
+        deleteFactor: (params: { userId: string; id: string }) => Promise<{
+          error: { message: string } | null;
+        }>;
+      };
+    }
+  ).mfa;
+
+  let clearedFactorCount = 0;
+  if (mfaAdmin) {
+    const listed = await mfaAdmin.listFactors({ userId: payload.userId });
+    if (listed.error) throw new Error(listed.error.message);
+    for (const factor of listed.data?.factors ?? []) {
+      const del = await mfaAdmin.deleteFactor({ userId: payload.userId, id: factor.id });
+      if (del.error) throw new Error(del.error.message);
+      clearedFactorCount += 1;
+    }
+  }
+
+  // Always revoke sessions concurrently so existing AAL2 tokens cannot persist.
+  await revokeAccountSessions({ userId: payload.userId, reason: `MFA recovery reset: ${payload.reason}` }, meta);
+
+  await recordAuditEvent({
+    actorUserId: actor.user.id,
+    actorEmployeeId: actor.employee?.id ?? null,
+    action: "account.mfa_reset",
+    eventCategory: "account_management",
+    severity: "critical",
+    module: "access",
+    entityType: "profile",
+    entityId: payload.userId,
+    description: `Cleared ${clearedFactorCount} MFA factor(s) for recovery. Reason: ${payload.reason}`,
+    metadata: { reason: payload.reason, cleared_factor_count: clearedFactorCount },
+    requestId: meta.requestId ?? null,
+    ipAddress: meta.ipAddress ?? null,
+    userAgent: meta.userAgent ?? null,
+  });
+
+  revalidatePath(`/administration/users/${payload.userId}`);
+  return { clearedFactorCount };
 }
 
 export async function getAccountActivity(userId: string): Promise<AccountActivity[]> {

@@ -1,5 +1,7 @@
 import "server-only";
 
+import { requirePermission } from "@/services/authorization";
+
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Role } from "@/types/database.types";
 
@@ -19,6 +21,7 @@ export type RoleWithStats = Role & {
 const ROLE_SELECT = "*, role_permissions(permission_id, scope_type, permissions(code, module, resource, action))";
 
 export async function getRolesWithPermissions(): Promise<RoleWithPermissions[]> {
+  await requirePermission("access.roles.view");
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("roles")
@@ -30,6 +33,7 @@ export async function getRolesWithPermissions(): Promise<RoleWithPermissions[]> 
 }
 
 export async function getRoleWithPermissions(id: string): Promise<RoleWithPermissions | null> {
+  await requirePermission("access.roles.view");
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("roles")
@@ -41,6 +45,7 @@ export async function getRoleWithPermissions(id: string): Promise<RoleWithPermis
 }
 
 export async function getRoles(): Promise<Role[]> {
+  await requirePermission("access.roles.view");
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("roles")
@@ -54,6 +59,7 @@ export async function getRoles(): Promise<Role[]> {
 
 /** Roles plus per-role member counts, for the roles list. */
 export async function getRolesWithStats(): Promise<RoleWithStats[]> {
+  await requirePermission("access.roles.view");
   const supabase = await createSupabaseServerClient();
   const [rolesResult, assignmentsResult] = await Promise.all([
     supabase.from("roles").select(ROLE_SELECT).order("name", { ascending: true }).returns<RoleWithPermissions[]>(),
@@ -82,6 +88,7 @@ export async function getRolesWithStats(): Promise<RoleWithStats[]> {
 export async function getRoleMembers(roleId: string): Promise<
   { user_id: string; is_active: boolean; expires_at: string | null; assigned_at: string; profile: { id: string; display_name: string | null; account_status: string } | null }[]
 > {
+  await requirePermission("access.roles.view");
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("user_roles")

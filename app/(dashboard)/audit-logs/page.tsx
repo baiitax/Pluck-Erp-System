@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ClipboardList, Download } from "lucide-react";
+import { LuClipboardList as ClipboardList, LuDownload as Download } from "react-icons/lu";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";

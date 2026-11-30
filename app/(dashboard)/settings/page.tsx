@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Info, ShieldAlert } from "lucide-react";
+import { LuInfo as Info, LuShieldAlert as ShieldAlert } from "react-icons/lu";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { Alert } from "@/components/ui/alert";

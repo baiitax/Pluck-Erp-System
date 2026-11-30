@@ -1,5 +1,5 @@
 import * as React from "react";
-import { AlertTriangle, CheckCircle2, Info, ShieldAlert } from "lucide-react";
+import { LuTriangleAlert as AlertTriangle, LuCircleCheck as CheckCircle2, LuInfo as Info, LuShieldAlert as ShieldAlert } from "react-icons/lu";
 
 import { cn } from "@/lib/utils";
 

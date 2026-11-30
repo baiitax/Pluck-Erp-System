@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { KeyRound, Loader2 } from "lucide-react";
+import { LuKeyRound as KeyRound, LuLoaderCircle as Loader2 } from "react-icons/lu";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";

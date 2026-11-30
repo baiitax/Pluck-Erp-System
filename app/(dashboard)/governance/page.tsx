@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, Info, ShieldAlert } from "lucide-react";
+import { LuTriangleAlert as AlertTriangle, LuInfo as Info, LuShieldAlert as ShieldAlert } from "react-icons/lu";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { MetricCard } from "@/components/shared/metric-card";

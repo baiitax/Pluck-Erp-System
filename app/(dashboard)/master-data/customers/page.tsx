@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Users } from "lucide-react";
+import { LuUsers as Users } from "react-icons/lu";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { FilterBar, type FilterField } from "@/components/shared/filter-bar";

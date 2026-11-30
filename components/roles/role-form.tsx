@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Copy, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { LuCopy as Copy, LuLoaderCircle as Loader2, LuPencil as Pencil, LuPlus as Plus, LuTrash2 as Trash2 } from "react-icons/lu";
 import { toast } from "sonner";
 
 import { Alert } from "@/components/ui/alert";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Ruler } from "lucide-react";
+import { LuRuler as Ruler } from "react-icons/lu";
 
 import { ConversionPreviewPanel } from "@/app/(dashboard)/master-data/units/conversion-preview";
 import { RecordFormDialog } from "@/components/master-data/record-form-dialog";

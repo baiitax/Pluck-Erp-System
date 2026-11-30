@@ -363,6 +363,17 @@ const CATALOG = [
   def("documents", "document", "view", "View business documents"),
   def("documents", "document", "manage", "Upload and maintain business documents"),
   def("approvals", "queue", "view", "View the pending approvals queue"),
+  // Wave 1 (0085): Dual portals, private storage, and non-disputed foundational records
+  def("portal", "management", "view", "Access the Management Portal (/management/**)"),
+  def("portal", "operations", "view", "Access the Operations Portal (/operations/**)"),
+  def("tickets", "ticket", "view", "View internal recommendations and support tickets"),
+  def("tickets", "ticket", "create", "Submit new internal recommendations and tickets"),
+  def("tickets", "ticket", "manage", "Assign, update, and resolve internal tickets"),
+  def("treasury", "bank_account", "view", "View company bank accounts and daily closing balances"),
+  def("treasury", "bank_account", "manage", "Create and manage company bank accounts and closing balances"),
+  def("dispatch", "dispatch", "create", "Create outbound dispatch records and waybills"),
+  def("dispatch", "dispatch", "update", "Update outbound dispatch records and logistics expenses"),
+  def("documents", "storage", "upload", "Upload files to private ERP Supabase Storage buckets"),
 ] as const;
 
 type CatalogEntry = (typeof CATALOG)[number];
@@ -575,7 +586,13 @@ export const SYSTEM_ROLES: Record<string, RoleTemplate> = {
       "quality.traceability.view",
       "quality.reports.view",
       "quality.reports.export",
-],
+
+      "portal.management.view",
+      "tickets.ticket.view",
+      "tickets.ticket.create",
+      "tickets.ticket.manage",
+      "documents.storage.upload",
+    ],
   },
   managing_director: {
     name: "Managing Director",
@@ -681,7 +698,15 @@ export const SYSTEM_ROLES: Record<string, RoleTemplate> = {
       "quality.ncr.view",
       "quality.capa.view",
       "quality.inspection.approve",
-],
+
+      "portal.management.view",
+      "portal.operations.view",
+      "tickets.ticket.view",
+      "tickets.ticket.create",
+      "tickets.ticket.manage",
+      "treasury.bank_account.view",
+      "documents.storage.upload",
+    ],
   },
   general_manager: {
     name: "General Manager",
@@ -790,7 +815,15 @@ export const SYSTEM_ROLES: Record<string, RoleTemplate> = {
       "quality.capa.view",
       "quality.capa.verify",
       "quality.inspection.approve",
-],
+
+      "portal.management.view",
+      "portal.operations.view",
+      "tickets.ticket.view",
+      "tickets.ticket.create",
+      "tickets.ticket.manage",
+      "treasury.bank_account.view",
+      "documents.storage.upload",
+    ],
   },
   management_officer: {
     name: "Management Officer",
@@ -849,7 +882,13 @@ export const SYSTEM_ROLES: Record<string, RoleTemplate> = {
       "quality.capa.update",
       "quality.capa.verify",
       "quality.inspection.approve",
-],
+
+      "portal.management.view",
+      "tickets.ticket.view",
+      "tickets.ticket.create",
+      "treasury.bank_account.view",
+      "documents.storage.upload",
+    ],
   },
   procurement_officer: {
     name: "Procurement Officer",
@@ -919,7 +958,12 @@ export const SYSTEM_ROLES: Record<string, RoleTemplate> = {
       "quality.ncr.view",
       "quality.ncr.create",
       "quality.certificate.view",
-],
+
+      "portal.operations.view",
+      "tickets.ticket.view",
+      "tickets.ticket.create",
+      "documents.storage.upload",
+    ],
   },
   storekeeper: {
     name: "Storekeeper / Warehouse Officer",
@@ -969,7 +1013,13 @@ export const SYSTEM_ROLES: Record<string, RoleTemplate> = {
       "master_data.quality.view",
       "quality.disposition.view",
       "quality.traceability.view",
-],
+
+      "portal.operations.view",
+      "tickets.ticket.view",
+      "tickets.ticket.create",
+      "dispatch.dispatch.create",
+      "documents.storage.upload",
+    ],
   },
   factory_operator: {
     name: "Factory Operator",
@@ -999,7 +1049,11 @@ export const SYSTEM_ROLES: Record<string, RoleTemplate> = {
       "quality.inspection.view",
       "quality.result.view",
       "quality.disposition.view",
-],
+
+      "portal.operations.view",
+      "tickets.ticket.view",
+      "tickets.ticket.create",
+    ],
   },
   factory_supervisor: {
     name: "Factory Supervisor",
@@ -1045,7 +1099,12 @@ export const SYSTEM_ROLES: Record<string, RoleTemplate> = {
       "quality.ncr.view",
       "quality.ncr.create",
       "quality.capa.view",
-],
+
+      "portal.operations.view",
+      "tickets.ticket.view",
+      "tickets.ticket.create",
+      "documents.storage.upload",
+    ],
   },
   quality_control_officer: {
     name: "Quality Control Officer",
@@ -1103,7 +1162,12 @@ export const SYSTEM_ROLES: Record<string, RoleTemplate> = {
       "quality.traceability.view",
       "quality.reports.view",
       "quality.reports.export",
-],
+
+      "portal.operations.view",
+      "tickets.ticket.view",
+      "tickets.ticket.create",
+      "documents.storage.upload",
+    ],
   },
   sales_officer: {
     name: "Sales / Commercial Officer",
@@ -1137,7 +1201,12 @@ export const SYSTEM_ROLES: Record<string, RoleTemplate> = {
       "master_data.duplicates.view",
       "master_data.history.view",
       "quality.certificate.view",
-],
+
+      "portal.management.view",
+      "tickets.ticket.view",
+      "tickets.ticket.create",
+      "documents.storage.upload",
+    ],
   },
   logistics_officer: {
     name: "Logistics / Export Officer",
@@ -1166,7 +1235,14 @@ export const SYSTEM_ROLES: Record<string, RoleTemplate> = {
       "quality.certificate.print",
       "quality.inspection.view",
       "quality.disposition.view",
-],
+
+      "portal.operations.view",
+      "tickets.ticket.view",
+      "tickets.ticket.create",
+      "dispatch.dispatch.create",
+      "dispatch.dispatch.update",
+      "documents.storage.upload",
+    ],
   },
   finance_officer: {
     name: "Finance Officer",
@@ -1205,6 +1281,12 @@ export const SYSTEM_ROLES: Record<string, RoleTemplate> = {
       "master_data.tax_categories.view",
       "master_data.quality.view",
       "master_data.history.view",
+    
+      "portal.management.view",
+      "tickets.ticket.view",
+      "tickets.ticket.create",
+      "treasury.bank_account.view",
+      "documents.storage.upload",
     ],
   },
   finance_manager: {
@@ -1259,6 +1341,12 @@ export const SYSTEM_ROLES: Record<string, RoleTemplate> = {
       "master_data.quality.view",
       "master_data.duplicates.view",
       "master_data.history.view",
+    
+      "portal.management.view",
+      "tickets.ticket.view",
+      "tickets.ticket.create",
+      "treasury.bank_account.view",
+      "documents.storage.upload",
     ],
   },
   treasury_officer: {
@@ -1281,6 +1369,13 @@ export const SYSTEM_ROLES: Record<string, RoleTemplate> = {
       "master_data.payment_terms.view",
       "master_data.quality.view",
       "master_data.history.view",
+    
+      "portal.management.view",
+      "tickets.ticket.view",
+      "tickets.ticket.create",
+      "treasury.bank_account.view",
+      "treasury.bank_account.manage",
+      "documents.storage.upload",
     ],
   },
   auditor: {
@@ -1308,3 +1403,20 @@ export const ACCESS_ADMIN_ROLE_CODES: readonly SystemRoleCode[] = [
   "super_administrator",
   "system_administrator",
 ];
+
+/**
+ * Approved privileged roles requiring mandatory MFA (AAL2) per AD-03.
+ * Must stay synchronized with `public.roles.requires_mfa` (migration 0084).
+ */
+export const PRIVILEGED_MFA_ROLE_CODES: readonly SystemRoleCode[] = [
+  "super_administrator",
+  "system_administrator",
+  "managing_director",
+  "general_manager",
+  "finance_manager",
+  "treasury_officer",
+];
+
+export function roleRequiresMfa(roleCode: string): boolean {
+  return (PRIVILEGED_MFA_ROLE_CODES as readonly string[]).includes(roleCode);
+}

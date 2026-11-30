@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Check, Loader2, Plus, X } from "lucide-react";
+import { LuCheck as Check, LuLoaderCircle as Loader2, LuPlus as Plus, LuX as X } from "react-icons/lu";
 import { toast } from "sonner";
 
 import { Alert } from "@/components/ui/alert";

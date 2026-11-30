@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useActionState } from "react";
-import { Eye, EyeOff, Loader2, LogIn } from "lucide-react";
+import { LuEye as Eye, LuEyeOff as EyeOff, LuLoaderCircle as Loader2, LuLogIn as LogIn } from "react-icons/lu";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";

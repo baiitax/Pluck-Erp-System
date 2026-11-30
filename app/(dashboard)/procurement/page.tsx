@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, ClipboardList, FileText, PackageCheck, Wallet } from "lucide-react";
+import { LuTriangleAlert as AlertTriangle, LuArrowRight as ArrowRight, LuClipboardList as ClipboardList, LuFileText as FileText, LuPackageCheck as PackageCheck, LuWallet as Wallet } from "react-icons/lu";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { MetricCard } from "@/components/shared/metric-card";

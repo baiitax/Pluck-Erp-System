@@ -11,7 +11,7 @@ import {
   type ColumnDef,
   type SortingState,
 } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { LuArrowDown as ArrowDown, LuArrowUp as ArrowUp, LuChevronLeft as ChevronLeft, LuChevronRight as ChevronRight, LuSearch as Search } from "react-icons/lu";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,9 +41,11 @@ export function DataTable<TData>({
   initialPageSize?: number;
   getRowId?: (row: TData) => string;
 }) {
+  "use no memo";
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = React.useState("");
 
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table's useReactTable is intentionally opted out of React Compiler memoization via "use no memo" (DEF-019).
   const table = useReactTable({
     data,
     columns,

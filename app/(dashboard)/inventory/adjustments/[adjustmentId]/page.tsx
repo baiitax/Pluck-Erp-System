@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, FileEdit } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuFilePen as FileEdit } from "react-icons/lu";
 
 import {
   decideAdjustmentAction,

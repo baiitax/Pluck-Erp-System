@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Building2 } from "lucide-react";
+import { LuBuilding2 as Building2 } from "react-icons/lu";
 
 import { RecordFormDialog } from "@/components/master-data/record-form-dialog";
 import { EmptyState } from "@/components/shared/empty-state";

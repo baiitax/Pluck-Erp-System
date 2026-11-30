@@ -1,0 +1,45 @@
+legacy_table,recalculated_row_count,in_sql_dump,target_table,dump_status,data_quality_notes,blocking_decisions
+asset,7,1,fixed_assets,EXISTS_IN_DUMP,CLEAN_PENDING_Q08_DEPRECIATION,DISC-08
+bank_closing_balance,98,1,bank_closing_balances,EXISTS_IN_DUMP,STRING_JOIN_TO_BANK_INFO,Q-02
+bank_info,9,1,bank_accounts,EXISTS_IN_DUMP,CLEAN_MASTER_DATA,Q-02
+bank_instructions,1,1,bank_instructions,EXISTS_IN_DUMP,VERIFY_FK_TO_BANK_ACCOUNTS,Q-10
+bank_instructions_logs,5,1,bank_instruction_logs,EXISTS_IN_DUMP,CORRUPTED_5_OF_5_SOURCE_BANK_ID_ZERO,Q-10
+chart_of_accounts,0,1,chart_of_accounts,EMPTY_IN_DUMP,ZERO_ROWS_VERIFY_LIVE_DUMP,"Q-02,Q-11"
+clean_product_tonnage,2,1,stock_movements (opening/derived),EXISTS_IN_DUMP,CONSOLIDATE_INTO_LEDGER,"DISC-01,DISC-05"
+clean_product_transfer,1,1,product_transfers + stock_movements,EXISTS_IN_DUMP,ISOLATED_FROM_MAIN_STOCK,"Q-07,DISC-05"
+cleanprice_table,10,1,product_prices,EXISTS_IN_DUMP,VERIFY_EFFECTIVE_DATES,Q-02
+cost_calculator,3,1,cost_parameters,EXISTS_IN_DUMP,HARDCODED_22MT_ASSUMPTION,Q-13
+credit_sheet,150,1,supplier_advances,EXISTS_IN_DUMP,STRING_JOIN_SUPPLIER_NEGATIVE_BALANCES,"Q-08,DISC-09"
+customer_sheet,7,1,customers,EXISTS_IN_DUMP,CLEAN_MASTER_DATA,Q-02
+daily_log_sheet,152,1,production_logs + production_log_outputs,EXISTS_IN_DUMP,9_GRADE_COLUMNS_DISPUTED_STONE_GUM_YIELD,"Q-03,Q-04"
+dispatch_sheet,24,1,dispatches + stock_movements,EXISTS_IN_DUMP,CHECK_DUP_WAYBILLS_AND_PO_STRING_LINKS,"Q-02,BR-008"
+dollar_rate,31,1,exchange_rates,EXISTS_IN_DUMP,VERIFY_DATE_PRECISION,Q-02
+employee_table,6,1,employees + profiles + user_roles,EXISTS_IN_DUMP,5_OF_6_PLAINTEXT_PASSWORDS_2_TOKENS_DO_NOT_MIGRATE_PASSWORDS,"Q-01,Q-14"
+expense_cat,30,1,expense_categories,EXISTS_IN_DUMP,CLEAN_MASTER_DATA,Q-02
+export_ledger,0,1,export_shipments,EMPTY_IN_DUMP,ZERO_ROWS_VERIFY_LIVE_DUMP,Q-02
+general_expenses,2195,1,expenses,EXISTS_IN_DUMP,LARGEST_TABLE_VERIFY_CATEGORY_AND_APPROVAL_STATUS,"Q-02,DISC-07"
+impress_sheet,39,1,imprest_transactions,EXISTS_IN_DUMP,NET_PETTY_CASH_POLICY_DISPUTED,"Q-08,DISC-07"
+inventory_valuation,0,1,inventory_valuations,EMPTY_IN_DUMP,ZERO_ROWS_VERIFY_LIVE_DUMP,"Q-02,Q-06"
+investments,1,1,investments,EXISTS_IN_DUMP,SINGLE_ROW_VERIFY_LIVE_DUMP,Q-02
+logistics_expenses,2,1,logistics_expenses,EXISTS_IN_DUMP,LINK_TO_DISPATCHES,Q-02
+payables,19,1,payables,EXISTS_IN_DUMP,STRING_PAYABLE_ID_KEY,Q-09
+payment_records,70,1,payment_records,EXISTS_IN_DUMP,16_OF_70_ORPHAN_PAYABLE_IDS,Q-09
+powder_product_tonnage,3,1,stock_movements (powder/waste),EXISTS_IN_DUMP,VERIFY_WASTE_LEDGER_POLICY,"Q-06,DISC-03"
+product_category,4,1,products + product_categories,EXISTS_IN_DUMP,CHECK_STRING_REFERENCES_ACROSS_ALL_SHEETS,Q-02
+purchase_order,17,1,purchase_orders (Export Sales Contracts),EXISTS_IN_DUMP,EXPORT_CUSTOMER_SALES_CONTRACTS_NOT_SUPPLIER_PO,"Q-08,DISC-06"
+raw_stock_purchases,0,1,raw_stock_receipts,EMPTY_IN_DUMP,ZERO_ROWS_VERIFY_LIVE_DUMP,"Q-02,Q-11"
+sales_invoices,0,1,sales_invoices,EMPTY_IN_DUMP,ZERO_ROWS_VERIFY_LIVE_DUMP,"Q-02,Q-11"
+stock_counts,0,1,stock_counts,EMPTY_IN_DUMP,ZERO_ROWS_VERIFY_LIVE_DUMP,"Q-02,Q-11"
+stock_reconciliation,0,1,stock_reconciliations,EMPTY_IN_DUMP,ZERO_ROWS_VERIFY_LIVE_DUMP,"Q-02,Q-11"
+stock_sheet,138,1,raw_stock_receipts + stock_movements,EXISTS_IN_DUMP,VERIFY_APPROVAL_STATUS_VS_Q05,"Q-05,DISC-10"
+supplier_sheet,32,1,suppliers,EXISTS_IN_DUMP,CLEAN_MASTER_DATA,Q-02
+ticket,1,1,tickets,EXISTS_IN_DUMP,RECOMMENDATION_TICKETING,Q-02
+waste_sales,20,1,waste_sales + stock_movements,EXISTS_IN_DUMP,LEGACY_DID_NOT_DEDUCT_WASTE_STOCK,"Q-06,DISC-03"
+bank_transaction,0,0,PENDING_Q11_BANK_IMPORT,MISSING_FROM_DUMP_REFERENCED_IN_PHP,PHP_REFERENCED_4X_TABLE_ABSENT,"Q-02,Q-11"
+stock_levels,0,0,stock_movements (derived view),MISSING_FROM_DUMP_REFERENCED_IN_PHP,PHP_REFERENCED_2X_TABLE_ABSENT,"Q-02,Q-11"
+inventory_items,0,0,products,MISSING_FROM_DUMP_REFERENCED_IN_PHP,PHP_REFERENCED_2X_TABLE_ABSENT,"Q-02,Q-11"
+annual_closing_stock,0,0,inventory_valuations,MISSING_FROM_DUMP_REFERENCED_IN_PHP,PHP_REFERENCED_2X_TABLE_ABSENT,"Q-02,Q-11,Q-12"
+bank_category,0,0,bank_accounts (category),MISSING_FROM_DUMP_REFERENCED_IN_PHP,PHP_REFERENCED_2X_TABLE_ABSENT,"Q-02,Q-11"
+daily_expense,0,0,expenses,MISSING_FROM_DUMP_REFERENCED_IN_PHP,PHP_REFERENCED_1X_TABLE_ABSENT,"Q-02,Q-11"
+closing_tonnage,0,0,inventory_valuations,MISSING_FROM_DUMP_REFERENCED_IN_PHP,PHP_REFERENCED_1X_TABLE_ABSENT,"Q-02,Q-11"
+powder_products_price,0,0,product_prices,MISSING_FROM_DUMP_REFERENCED_IN_PHP,PHP_REFERENCED_1X_TABLE_ABSENT,"Q-02,Q-06,Q-11"

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Plus, Trash2 } from "lucide-react";
+import { LuPlus as Plus, LuTrash2 as Trash2 } from "react-icons/lu";
 
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";

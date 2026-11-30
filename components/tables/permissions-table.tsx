@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { LuCheck as Check } from "react-icons/lu";
 
 import { Badge } from "@/components/ui/badge";
 import { Table, TBody, TD, TH, THead, TR, TableWrapper } from "@/components/ui/table";

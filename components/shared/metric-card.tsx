@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import type { IconType as LucideIcon } from "react-icons";
 
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";

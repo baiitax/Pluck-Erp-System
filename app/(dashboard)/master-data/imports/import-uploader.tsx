@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { useRouter } from "next/navigation";
-import { Download, Upload } from "lucide-react";
+import { LuDownload as Download, LuUpload as Upload } from "react-icons/lu";
 import { toast } from "sonner";
 
 import { useServerForm } from "@/components/forms/use-server-form";

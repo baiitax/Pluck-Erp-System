@@ -164,12 +164,13 @@ describe("seed migration parity", () => {
     return new Set<string>(codes);
   };
 
-  it("seeds every catalogued permission code, split across the five phase seeds", () => {
+  it("seeds every catalogued permission code, split across the phase and Wave 1 seeds", () => {
     const phase1 = seedCodes("0025_seed_phase_1_permissions.sql");
     const masterData = seedCodes("0040_seed_master_data_permissions.sql");
     const procurement = seedCodes("0051_seed_procurement_permissions.sql");
     const inventory = seedCodes("0065_seed_inventory_permissions.sql");
     const quality = seedCodes("0082_seed_quality_permissions.sql");
+    const wave1 = seedCodes("0085_seed_wave1_permissions_and_grants.sql");
 
     // The split is by module, and it exists because 0030, 0042 and 0058 widen the action vocabulary
     // after 0025 has already run. No file may contain another slice's codes.
@@ -187,7 +188,7 @@ describe("seed migration parity", () => {
       expect(code.startsWith("inventory.") || code.startsWith("production."), code).toBe(true);
     }
 
-    const seeded = new Set([...phase1, ...masterData, ...procurement, ...inventory, ...quality]);
+    const seeded = new Set([...phase1, ...masterData, ...procurement, ...inventory, ...quality, ...wave1]);
     expect(seeded.size).toBe(ALL_PERMISSION_CODES.length);
     for (const code of ALL_PERMISSION_CODES) expect(seeded.has(code), code).toBe(true);
   });
@@ -218,6 +219,7 @@ describe("seed migration parity", () => {
       "0052_seed_procurement_grants.sql",
       "0066_seed_inventory_grants.sql",
       "0083_seed_quality_grants.sql",
+      "0085_seed_wave1_permissions_and_grants.sql",
     ]
       .map((file) => read(file))
       .join("\n");

@@ -29,6 +29,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       redirect("/login");
     }
 
+    // AD-03: Redirect privileged users without verified AAL2 to MFA setup or verification.
+    if (resolution.reason === "mfa_required") {
+      redirect(resolution.mfaSetupRequired ? "/auth/mfa-setup" : "/auth/mfa-verify");
+    }
+
     // A valid Supabase session without an active ERP profile must never reach the app.
     return (
       <main className="flex min-h-dvh items-center justify-center px-6">

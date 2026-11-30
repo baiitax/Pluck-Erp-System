@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, Network } from "lucide-react";
+import { LuBuilding2 as Building2, LuNetwork as Network } from "react-icons/lu";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";

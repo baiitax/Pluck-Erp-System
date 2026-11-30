@@ -4,12 +4,14 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { getPublicEnv } from "@/lib/env";
-import { checkRateLimit } from "@/lib/security/rate-limit";
+import { sanitizeInternalRedirectPath } from "@/lib/auth/redirect";
+import { checkDistributedRateLimit, extractTrustedClientIp } from "@/lib/security/rate-limit";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { forgotPasswordSchema, loginSchema, resetPasswordSchema } from "@/lib/validation/schemas";
 import type { AuthFormState } from "@/lib/auth/form-state";
 import { resolveCurrentPrincipal } from "@/services/auth/resolve-principal";
 import { completeLogin, recordFailedLogin } from "@/services/auth/complete-login";
+import { createPostgresRateLimitStore } from "@/services/security/rate-limit-store";
 
 function fieldErrorsFrom(issues: { path: (string | number | symbol)[]; message: string }[]) {
   const fieldErrors: Record<string, string> = {};
@@ -22,9 +24,10 @@ function fieldErrorsFrom(issues: { path: (string | number | symbol)[]; message: 
 
 async function requestMeta() {
   const headerStore = await headers();
-  const forwardedFor = headerStore.get("x-forwarded-for");
+  // W1E-006: Never trust spoofable leftmost X-Forwarded-For hop.
+  const trustedIp = extractTrustedClientIp(headerStore);
   return {
-    ipAddress: forwardedFor?.split(",")[0]?.trim() ?? null,
+    ipAddress: trustedIp === "unknown" ? null : trustedIp,
     userAgent: headerStore.get("user-agent"),
   };
 }
@@ -45,7 +48,12 @@ export async function signInAction(_prevState: AuthFormState, formData: FormData
 
   const meta = await requestMeta();
   const limiterKey = `login:${meta.ipAddress ?? "unknown"}:${parsed.data.email}`;
-  const limit = checkRateLimit(limiterKey, { limit: 8, windowMs: 5 * 60_000 });
+  // W1E-006: Use distributed PostgreSQL rate limiter when configured.
+  const limit = await checkDistributedRateLimit(limiterKey, {
+    limit: 8,
+    windowMs: 5 * 60_000,
+    store: createPostgresRateLimitStore(),
+  });
 
   if (!limit.allowed) {
     await recordFailedLogin({ email: parsed.data.email, ...meta });
@@ -67,9 +75,19 @@ export async function signInAction(_prevState: AuthFormState, formData: FormData
     return { status: "error", message: "Invalid email or password." };
   }
 
+  const next = formData.get("next");
+  const destination = sanitizeInternalRedirectPath(typeof next === "string" ? next : null, "/dashboard");
+
   // A valid Supabase session is not enough — the ERP profile must also authorize this user.
   const resolution = await resolveCurrentPrincipal();
   if (resolution.status !== "authenticated") {
+    // W1E-002 (AD-03): Preserve the authenticated AAL1 session when MFA enrollment or verification
+    // is required so the privileged user can elevate to AAL2 instead of being signed out.
+    if (resolution.reason === "mfa_required") {
+      const mfaRoute = resolution.mfaSetupRequired ? "/auth/mfa-setup" : "/auth/mfa-verify";
+      redirect(`${mfaRoute}?next=${encodeURIComponent(destination)}`);
+    }
+
     await supabase.auth.signOut();
     await recordFailedLogin({ email: parsed.data.email, ...meta });
     return { status: "error", message: resolution.message };
@@ -77,8 +95,6 @@ export async function signInAction(_prevState: AuthFormState, formData: FormData
 
   await completeLogin({ userId: data.user.id, email: parsed.data.email, ...meta });
 
-  const next = formData.get("next");
-  const destination = typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
   redirect(destination);
 }
 
@@ -102,7 +118,11 @@ export async function requestPasswordResetAction(
   }
 
   const meta = await requestMeta();
-  const limit = checkRateLimit(`reset:${meta.ipAddress ?? "unknown"}`, { limit: 5, windowMs: 15 * 60_000 });
+  const limit = await checkDistributedRateLimit(`reset:${meta.ipAddress ?? "unknown"}`, {
+    limit: 5,
+    windowMs: 15 * 60_000,
+    store: createPostgresRateLimitStore(),
+  });
   if (!limit.allowed) {
     return { status: "error", message: "Too many reset requests. Please try again later." };
   }

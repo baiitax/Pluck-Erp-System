@@ -1,5 +1,7 @@
 import "server-only";
 
+import { requirePermission } from "@/services/authorization";
+
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { EMPLOYMENT_STATUSES, type EmploymentStatusValue } from "@/lib/constants/statuses";
 import type { Employee } from "@/types/database.types";
@@ -36,6 +38,7 @@ export async function getEmployees(query: EmployeeQuery = {}): Promise<{
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
 
+  await requirePermission("employees.employee.view");
   const supabase = await createSupabaseServerClient();
   let request = supabase
     .from("employees")
@@ -66,6 +69,7 @@ export async function getEmployees(query: EmployeeQuery = {}): Promise<{
 }
 
 export async function getEmployee(id: string): Promise<EmployeeWithDepartment | null> {
+  await requirePermission("employees.employee.view");
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("employees")
@@ -80,6 +84,7 @@ export async function getEmployee(id: string): Promise<EmployeeWithDepartment | 
 export async function getEmployeeOptions(): Promise<
   { id: string; employee_number: string; first_name: string; last_name: string; job_title: string | null }[]
 > {
+  await requirePermission("employees.employee.view");
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("employees")

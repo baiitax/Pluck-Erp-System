@@ -1,0 +1,25 @@
+rule_id,rule_name,legacy_ref,legacy_source,workflows,modules,classification,approval_status,current_implementation_status,test_coverage
+BR-001,Daily 9-Grade Cleaning Mass Balance & Unseen Loss,CBR-01,Operation/Add-Daily-Log.php,"WF-07,WF-08",MOD-07,VERIFIED,APPROVED_LEGACY_VERIFIED,NOT_IMPLEMENTED_IN_PROTOTYPE,NONE
+BR-002,Stone Gum 80% Yield & Tsaki Effective Clean Calculation,"CBR-02,DISC-01",Management/index.php; Weekly_Report.php; Stock_Overview.php,"WF-07,WF-08,WF-10","MOD-07,MOD-08",UNRESOLVED,BLOCKED_ON_Q03_DISC01,NOT_IMPLEMENTED_IN_PROTOTYPE,NONE
+BR-003,Product-Level Raw Gum Balance,CBR-03,Operation/Add-Stock.php; Add-Daily-Log.php,"WF-04,WF-07,WF-09","MOD-06,MOD-08",VERIFIED,APPROVED_LEGACY_VERIFIED,PARTIAL_GENERIC_LOTS_ONLY,NONE
+BR-004,Weighted Average Raw Cost (WAC),CBR-04,Management/index.php; valuation_hub.php,"WF-04,WF-10","MOD-06,MOD-08",VERIFIED,APPROVED_LEGACY_VERIFIED,NOT_IMPLEMENTED_IN_PROTOTYPE,NONE
+BR-005,Pending Daily Logs Inclusion vs Exclusion in Available Stock,DISC-02,Operation/Dispatch-Sheet.php; Management/Add-Purchase-Order.php,"WF-08,WF-13,WF-14","MOD-07,MOD-08,MOD-09",UNRESOLVED,BLOCKED_ON_Q04_DISC02,NOT_IMPLEMENTED_IN_PROTOTYPE,NONE
+BR-006,Export Purchase Order Total Value (USD),CBR-05,Management/Add-Purchase-Order.php,"WF-05,WF-13",MOD-09,VERIFIED,APPROVED_LEGACY_VERIFIED,NOT_IMPLEMENTED_IN_PROTOTYPE,NONE
+BR-007,Available-to-Promise (ATP) Check on Export PO,CBR-06,Management/Add-Purchase-Order.php,"WF-05,WF-13","MOD-08,MOD-09",VERIFIED,APPROVED_LEGACY_VERIFIED,NOT_IMPLEMENTED_IN_PROTOTYPE,NONE
+BR-008,Duplicate Waybill & Clean Stock Check on Dispatch,CBR-07,Operation/Add-Dispatch.php,"WF-14,WF-15",MOD-10,VERIFIED,APPROVED_LEGACY_VERIFIED,NOT_IMPLEMENTED_IN_PROTOTYPE,NONE
+BR-009,Inter-Grade Clean Stock Transfer Ledger Integration,DISC-05,Operation/Product_Transfer.php,WF-12,MOD-08,UNRESOLVED,BLOCKED_ON_Q07_DISC05,PARTIAL_GENERIC_TRANSFER,NONE
+BR-010,Stock Count & Physical Reconciliation Adjustment,Q-11,Operation/Stock_Reconciliation.php (empty legacy tables),WF-11,MOD-08,UNRESOLVED,BLOCKED_ON_Q11,PARTIAL_GENERIC_COUNTS,NONE
+BR-011,Raw Material Intake Approval Gate,DISC-10,Operation/Add-Stock.php; Management/Approve_Stock.php,"WF-04,WF-06",MOD-06,UNRESOLVED,BLOCKED_ON_Q05_DISC10,PARTIAL_GRN_POSTING,NONE
+BR-012,Waste Stock Accounting & Stone Gum 20% Residual,DISC-03,Management/index.php; Operation/Waste_Sales.php,"WF-08,WF-10",MOD-08,UNRESOLVED,BLOCKED_ON_Q06_DISC03,NOT_IMPLEMENTED_IN_PROTOTYPE,NONE
+BR-013,Waste Valuation & Configurable DB Unit Prices,DISC-04,Management/index.php; annual_report.php; Closing_Stock.php,WF-10,"MOD-08,MOD-17",UNRESOLVED,BLOCKED_ON_Q06_DISC04,NOT_IMPLEMENTED_IN_PROTOTYPE,NONE
+BR-014,IAS 2 Inventory Costing (Raw + Production Overhead),CBR-08,Management/index.php; valuation_hub.php,WF-10,"MOD-08,MOD-17",VERIFIED,APPROVED_LEGACY_VERIFIED,NOT_IMPLEMENTED_IN_PROTOTYPE,NONE
+BR-015,Enterprise Valuation Multiple (5.5x EV),CBR-09,Management/index.php; financial_dashboard.php,WF-25,"MOD-02,MOD-17",VERIFIED,APPROVED_LEGACY_VERIFIED,NOT_IMPLEMENTED_IN_PROTOTYPE,NONE
+BR-016,3-Tier Liquidity Aggregation (NGN + USD via Latest FX),CBR-10,Management/Liquidity-Overview.php,"WF-20,WF-25","MOD-12,MOD-17",VERIFIED,APPROVED_LEGACY_VERIFIED,NOT_IMPLEMENTED_IN_PROTOTYPE,NONE
+BR-017,Imprest Petty Cash Net Balance on Balance Sheet,DISC-07,Management/index.php; Operation/Impress_Overview.php,"WF-21,WF-25","MOD-13,MOD-17",UNRESOLVED,BLOCKED_ON_Q08_DISC07,NOT_IMPLEMENTED_IN_PROTOTYPE,NONE
+BR-018,Pending Export PO Inclusion in Accounts Receivable,DISC-06,Management/index.php; Liquidity-Overview.php,"WF-13,WF-25","MOD-09,MOD-17",UNRESOLVED,BLOCKED_ON_Q08_DISC06,NOT_IMPLEMENTED_IN_PROTOTYPE,NONE
+BR-019,Payables Markup & Partial Payment Settlement,CBR-08,Management/Payables.php; Add-Payment.php,"WF-18,WF-22",MOD-14,VERIFIED,APPROVED_LEGACY_VERIFIED,NOT_IMPLEMENTED_IN_PROTOTYPE,NONE
+BR-020,Fixed Assets Historical Cost vs 20% NBV Depreciation,DISC-08,Management/index.php; asset_depreciation.php,"WF-24,WF-25","MOD-15,MOD-17",UNRESOLVED,BLOCKED_ON_Q08_DISC08,NOT_IMPLEMENTED_IN_PROTOTYPE,NONE
+BR-021,Negative Supplier Advance Balances as Current Liabilities,DISC-09,Management/index.php; Credit_History.php,"WF-03,WF-25","MOD-04,MOD-17",UNRESOLVED,BLOCKED_ON_Q08_DISC09,NOT_IMPLEMENTED_IN_PROTOTYPE,NONE
+BR-022,Export Container Cost & ROI Calculator (22 MT Assumption),CBR-11,Management/Cost_Calculator.php,WF-17,MOD-11,UNRESOLVED,BLOCKED_ON_Q13,NOT_IMPLEMENTED_IN_PROTOTYPE,NONE
+BR-023,Immutable Reversal-Only Ledger Accounting (No Hard Deletes),"SEC-007,ADR-007",Replaces GET delete_*.php scripts,WF-04..WF-24,ALL,PROPOSED,AWAITING_APPROVAL_AD04,PARTIAL_INVENTORY_MOVEMENTS,UNIT_DB_PARTIAL
+BR-024,Cross-Portal Approval Segregation of Duties (Approver != Creator),"SEC-008,ADR-004",Replaces client admin_override,"WF-06,WF-08,WF-11,WF-13,WF-20,WF-21",ALL,PROPOSED,AWAITING_APPROVAL_ADR004,PARTIAL_SOD_FRAMEWORK_ONLY,UNIT_DB_PARTIAL

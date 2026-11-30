@@ -9,6 +9,7 @@ import { NAVIGATION } from "@/config/navigation.config";
 import type { NavGroup } from "@/config/navigation.config";
 import type { AuthenticatedUser } from "@/types/auth.types";
 import { employeeFullName } from "@/services/employees/get-employees";
+import { getUnreadNotificationCount } from "@/services/notifications/notifications";
 
 /** Hides navigation entries the principal is not authorized to use. */
 function visibleNavigation(principal: AuthenticatedUser): NavGroup[] {
@@ -18,12 +19,15 @@ function visibleNavigation(principal: AuthenticatedUser): NavGroup[] {
   })).filter((group) => group.items.length > 0);
 }
 
-export function AppShell({ principal, children }: { principal: AuthenticatedUser; children: ReactNode }) {
+export async function AppShell({ principal, children }: { principal: AuthenticatedUser; children: ReactNode }) {
   const groups = visibleNavigation(principal);
   const displayName =
     principal.profile.display_name ??
     (principal.employee ? employeeFullName(principal.employee) : principal.user.email);
   const environment = process.env.NODE_ENV === "production" ? "Production" : "Development";
+  const canManagement = principal.permissions.has("portal.management.view");
+  const canOperations = principal.permissions.has("portal.operations.view");
+  const unread = await getUnreadNotificationCount();
 
   return (
     <div className="flex min-h-dvh">
@@ -36,6 +40,9 @@ export function AppShell({ principal, children }: { principal: AuthenticatedUser
           roles={principal.roles.map((role) => role.roleName)}
           signOutAction={signOutAction}
           environment={environment}
+          canManagement={canManagement}
+          canOperations={canOperations}
+          unreadNotifications={unread.count}
         />
         <main id="main-content" className="flex-1 px-4 py-5 sm:px-6 sm:py-6">
           <div className="mx-auto w-full max-w-[92rem]">{children}</div>

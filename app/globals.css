@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ------------------------------------------------------------------
-   Pluck Agro ERP design tokens
-   Semantic tokens first, raw palette second. Components must use the
-   semantic utilities (bg-surface, text-ink, border-border, ...) so a
-   future dark theme only needs to re-declare these variables.
+   Pluck Agro ERP design tokens (Wave 1D Light & Dark Themes)
+   Emerald / forest-green brand identity with semantic surface & ink tokens.
    ------------------------------------------------------------------ */
 
 @theme {
@@ -54,6 +54,44 @@
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 }
 
+/* Dark theme emerald-slate palette (Wave 1D) */
+.dark {
+  color-scheme: dark;
+  --color-surface: #121c17;
+  --color-surface-muted: #0b130f;
+  --color-surface-sunken: #1a2821;
+  --color-border: #25382e;
+  --color-border-strong: #354e41;
+
+  --color-ink: #edf4ef;
+  --color-ink-muted: #a6b8ad;
+  --color-ink-subtle: #7e9487;
+
+  --color-brand-50: #10281c;
+  --color-brand-100: #163827;
+  --color-brand-200: #22543a;
+  --color-brand-600: #3ca36a;
+  --color-brand-700: #4eb87d;
+
+  --color-success-50: #0f291c;
+  --color-success-600: #34d399;
+  --color-success-700: #6ee7b7;
+  --color-pending-50: #2a210c;
+  --color-pending-600: #f59e0b;
+  --color-pending-700: #fbbf24;
+  --color-warning-50: #2c1c0d;
+  --color-warning-600: #fb923c;
+  --color-danger-50: #2d1314;
+  --color-danger-600: #f87171;
+  --color-danger-700: #fca5a5;
+  --color-info-50: #101f36;
+  --color-info-600: #60a5fa;
+  --color-neutral-50: #18231d;
+  --color-neutral-600: #a6b8ad;
+
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.35), 0 1px 3px 0 rgb(0 0 0 / 0.45);
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
@@ -74,40 +112,5 @@
   :focus-visible {
     outline: 2px solid var(--color-brand-600);
     outline-offset: 2px;
-  }
-
-  ::selection {
-    background-color: var(--color-brand-100);
-    color: var(--color-brand-900);
-  }
-}
-
-@layer components {
-  .erp-card {
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
-  }
-
-  .erp-table-head {
-    background-color: var(--color-surface-muted);
-    color: var(--color-ink-muted);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-}
-
-/* Respect reduced-motion preferences across the app shell. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }

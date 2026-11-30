@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, History, Lock, PackageOpen } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuHistory as History, LuLock as Lock, LuPackageOpen as PackageOpen } from "react-icons/lu";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";

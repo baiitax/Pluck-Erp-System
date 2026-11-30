@@ -1,0 +1,18 @@
+charter_phase,canonical_phase_name,existing_repo_phase,remediation_workstream,target_implementation_module,current_completion_status
+Phase 00,Legacy Acquisition & Baseline Audit,None (docs/phase-00/),Pre-Wave,Legacy Audit & Baseline,READY_FOR_REVIEW
+Phase 01,Business Process & System Architecture,None (docs/phase-01/),Wave 1A,Architecture & Traceability,COMPLETE (Wave 1A Remediated)
+Phase 02,Physical Database Architecture & Foundation,REPO-P0..P5 (0001..0083),Wave 1C + Wave 2,PostgreSQL Schema & Storage,IN_PROGRESS
+Phase 03,"Authentication, Authorization & Security",REPO-P0 + REPO-P1,Wave 1B,"Auth, RBAC, RLS, MFA",IN_PROGRESS
+Phase 04,Shared App Foundation & Design System,REPO-P0 (app/(dashboard)),Wave 1D,Dual-Portal Shell & React Icons,IN_PROGRESS
+Phase 05,Core Master Data & Administration,REPO-P1 + REPO-P2,Wave 2,Master Data & Admin,NEEDS_REMEDIATION
+Phase 06,Procurement & Raw Material Management,REPO-P3 (0042..0057),Wave 2,Procurement & Raw Intake,NEEDS_REMEDIATION
+Phase 07,Inventory & Warehouse Management,REPO-P4 (0058..0066),Wave 2,"Inventory, Waste & Valuation",NEEDS_REMEDIATION
+Phase 08,Production Management,REPO-P4 (0067..0073),Wave 2,9-Grade Daily Cleaning & Batches,NEEDS_REMEDIATION
+Phase 08Q,Quality Management (Net-New Preserved),REPO-P5 (0074..0083),Wave 1B + Wave 1D,"Quality Specs, Inspections, NCR/CAPA",NEEDS_REMEDIATION
+Phase 09,"Sales, Dispatch & Logistics",Stubs only (~1 KB),Wave 1C + Wave 2,"Export POs, Dispatch, Waybills, Containers",NOT_STARTED
+Phase 10,Finance & Accounting,Stubs only (~1 KB),Wave 1C + Wave 2,"Banking, FX, Expenses, Imprest, Payables, Assets",NOT_STARTED
+Phase 11,Reporting & Document Management,Stubs only (~1 KB),Wave 2,18 Unified Reports & 55 PDFs,NOT_STARTED
+Phase 12,Legacy Data Migration,None (0 rows),Wave 3,MySQL -> PostgreSQL ETL,"BLOCKED (Q-02, Q-09..Q-11)"
+Phase 13,Integration & End-to-End Workflows,None,Wave 3,Cross-Portal E2E Workflows,NOT_STARTED
+Phase 14,Comprehensive Quality Assurance,Unit (179) + PGlite (151),Wave 1B + Wave 3,Full QA & Security Verification,IN_PROGRESS
+Phase 15,Release Readiness & Production Prep,Broken live deploy,Wave 3,Runbooks & Release Checklist,"BLOCKED (Q-01, AD-02)"

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Lock } from "lucide-react";
+import { LuLock as Lock } from "react-icons/lu";
 
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

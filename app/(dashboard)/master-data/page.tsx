@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, Boxes, Building2, ClipboardList, Package, Ruler, Scale, Users } from "lucide-react";
+import { LuTriangleAlert as AlertTriangle, LuBoxes as Boxes, LuBuilding2 as Building2, LuClipboardList as ClipboardList, LuPackage as Package, LuRuler as Ruler, LuScale as Scale, LuUsers as Users } from "react-icons/lu";
 
 import { PermissionGuard } from "@/components/shared/permission-guard";
 import { EmptyState } from "@/components/shared/empty-state";

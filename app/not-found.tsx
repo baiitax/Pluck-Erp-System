@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Compass } from "lucide-react";
+import { LuCompass as Compass } from "react-icons/lu";
 
 import { buttonVariants } from "@/components/ui/button";
 

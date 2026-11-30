@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Scale } from "lucide-react";
+import { LuScale as Scale } from "react-icons/lu";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";

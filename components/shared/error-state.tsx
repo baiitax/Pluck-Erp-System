@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertOctagon } from "lucide-react";
+import { LuOctagonAlert as AlertOctagon } from "react-icons/lu";
 
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

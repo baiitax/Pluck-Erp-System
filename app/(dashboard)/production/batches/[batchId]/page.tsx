@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Factory, Lock, ScrollText } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuFactory as Factory, LuLock as Lock, LuScrollText as ScrollText } from "react-icons/lu";
 
 import {
   closeBatchAction,

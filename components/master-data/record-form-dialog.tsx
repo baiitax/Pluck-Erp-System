@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 import * as React from "react";
 
-import { Pencil, Plus } from "lucide-react";
+import { LuPencil as Pencil, LuPlus as Plus } from "react-icons/lu";
 import { toast } from "sonner";
 
 import { useServerForm } from "@/components/forms/use-server-form";

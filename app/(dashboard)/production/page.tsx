@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Factory, Settings2 } from "lucide-react";
+import { LuArrowRight as ArrowRight, LuFactory as Factory, LuSettings2 as Settings2 } from "react-icons/lu";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { MetricCard } from "@/components/shared/metric-card";

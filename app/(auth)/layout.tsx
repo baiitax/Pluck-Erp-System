@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ShieldCheck, Sprout, Warehouse } from "lucide-react";
+import { LuShieldCheck as ShieldCheck, LuSprout as Sprout, LuWarehouse as Warehouse } from "react-icons/lu";
 
 import { BrandMark } from "@/components/layout/brand-mark";
 import { APP_CONFIG } from "@/config/app.config";

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { ClipboardCheck, Loader2 } from "lucide-react";
+import { LuClipboardCheck as ClipboardCheck, LuLoaderCircle as Loader2 } from "react-icons/lu";
 import { toast } from "sonner";
 
 import { Alert } from "@/components/ui/alert";

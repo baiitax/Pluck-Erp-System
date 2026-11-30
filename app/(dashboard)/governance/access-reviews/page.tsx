@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { UserSearch } from "lucide-react";
+import { LuUserSearch as UserSearch } from "react-icons/lu";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";

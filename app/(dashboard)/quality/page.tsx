@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ClipboardCheck, FileWarning, FlaskConical, ShieldAlert, ShieldCheck } from "lucide-react";
+import { LuClipboardCheck as ClipboardCheck, LuFileWarning as FileWarning, LuFlaskConical as FlaskConical, LuShieldAlert as ShieldAlert, LuShieldCheck as ShieldCheck } from "react-icons/lu";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { MetricCard } from "@/components/shared/metric-card";

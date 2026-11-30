@@ -32,6 +32,17 @@ const SUPABASE_BOOTSTRAP = `
     select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
   $$;
 
+  create or replace function auth.jwt()
+  returns jsonb
+  language sql
+  stable
+  as $$
+    select coalesce(
+      nullif(current_setting('request.jwt.claims', true), '')::jsonb,
+      '{}'::jsonb
+    )
+  $$;
+
   do $$
   begin
     if not exists (select 1 from pg_roles where rolname = 'anon') then
@@ -96,6 +107,7 @@ export type SeedUserOptions = {
     | "terminated"
     | "retired";
   accountStatus?: "invited" | "pending_setup" | "active" | "suspended" | "deactivated" | "locked";
+  departmentId?: string | null;
 };
 
 export type SeededUser = { id: string; employeeId: string | null };
@@ -114,7 +126,7 @@ export async function seedUser(db: PGlite, options: SeedUserOptions): Promise<Se
   if (options.withEmployee !== false) {
     employeeId = crypto.randomUUID();
     await db.query(
-      "insert into public.employees (id, employee_number, first_name, last_name, email, employment_status) values ($1, $2, $3, $4, $5, $6)",
+      "insert into public.employees (id, employee_number, first_name, last_name, email, employment_status, department_id) values ($1, $2, $3, $4, $5, $6, $7)",
       [
         employeeId,
         `EMP-${id.slice(0, 8)}`,
@@ -122,6 +134,7 @@ export async function seedUser(db: PGlite, options: SeedUserOptions): Promise<Se
         options.email.split("@")[0] ?? "User",
         options.email,
         options.employeeStatus ?? "active",
+        options.departmentId ?? null,
       ],
     );
   }
@@ -144,10 +157,26 @@ export async function seedUser(db: PGlite, options: SeedUserOptions): Promise<Se
   return { id, employeeId };
 }
 
-/** Runs subsequent statements as the Supabase `authenticated` role with a JWT subject. */
+/** Runs subsequent statements as the Supabase `authenticated` role with a JWT subject and fresh AAL2 claims. */
 export async function actAsAuthenticated(db: PGlite, userId: string): Promise<void> {
+  await actAsAuthenticatedWithClaims(db, userId, {
+    iat: Math.floor(Date.now() / 1000) + 5,
+    aal: "aal2",
+  });
+}
+
+/** Runs subsequent statements as `authenticated` with explicit JWT claims (e.g. stale `iat` or `aal1`). */
+export async function actAsAuthenticatedWithClaims(
+  db: PGlite,
+  userId: string,
+  claims: { iat?: number | null; aal?: "aal1" | "aal2" | null } = {},
+): Promise<void> {
   await db.exec("reset role");
   await db.query("select set_config('request.jwt.claim.sub', $1, false)", [userId]);
+  const payload: Record<string, unknown> = { sub: userId };
+  if (claims.iat !== null && claims.iat !== undefined) payload.iat = claims.iat;
+  if (claims.aal !== null && claims.aal !== undefined) payload.aal = claims.aal;
+  await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify(payload)]);
   await db.exec("set role authenticated");
 }
 
@@ -155,6 +184,7 @@ export async function actAsAuthenticated(db: PGlite, userId: string): Promise<vo
 export async function actAsAnon(db: PGlite): Promise<void> {
   await db.exec("reset role");
   await db.query("select set_config('request.jwt.claim.sub', '', false)");
+  await db.query("select set_config('request.jwt.claims', '{}', false)");
   await db.exec("set role anon");
 }
 
@@ -162,6 +192,7 @@ export async function actAsAnon(db: PGlite): Promise<void> {
 export async function actAsSuperuser(db: PGlite): Promise<void> {
   await db.exec("reset role");
   await db.query("select set_config('request.jwt.claim.sub', '', false)");
+  await db.query("select set_config('request.jwt.claims', '{}', false)");
 }
 
 export async function queryRows<T>(db: PGlite, sql: string, params: unknown[] = []): Promise<T[]> {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GitBranch } from "lucide-react";
+import { LuGitBranch as GitBranch } from "react-icons/lu";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";

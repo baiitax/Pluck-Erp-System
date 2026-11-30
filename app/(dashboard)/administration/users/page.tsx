@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { KeyRound, ShieldAlert } from "lucide-react";
+import { LuKeyRound as KeyRound, LuShieldAlert as ShieldAlert } from "react-icons/lu";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";

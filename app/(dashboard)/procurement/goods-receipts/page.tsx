@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PackageCheck } from "lucide-react";
+import { LuPackageCheck as PackageCheck } from "react-icons/lu";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { FilterBar, type FilterField } from "@/components/shared/filter-bar";

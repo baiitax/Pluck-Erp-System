@@ -1,20 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  Activity,
-  Building2,
-  CheckCircle2,
-  ClipboardList,
-  Clock3,
-  Database,
-  ShieldCheck,
-  TriangleAlert,
-  Users,
-} from "lucide-react";
+import { LuBuilding2 as Building2, LuCircleCheck as CheckCircle2, LuClipboardList as ClipboardList, LuClock3 as Clock3, LuDatabase as Database, LuShieldCheck as ShieldCheck, LuTriangleAlert as TriangleAlert, LuUsers as Users } from "react-icons/lu";
 
 import { MetricCard } from "@/components/shared/metric-card";
 import { PageHeader } from "@/components/shared/page-header";
 import { ModuleStatusBadge } from "@/components/shared/status-badge";
+import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,6 +14,7 @@ import { formatRelative } from "@/lib/formatting";
 import { NAVIGATION } from "@/config/navigation.config";
 import { requireActiveProfile } from "@/services/authorization";
 import { getAuditEvents } from "@/services/audit/get-audit-events";
+import { getPendingApprovalsSummary } from "@/services/dashboard/summary";
 import { employeeFullName } from "@/services/employees/get-employees";
 import { getSystemHealth } from "@/services/system/health-check";
 import { cn } from "@/lib/utils";
@@ -32,12 +24,24 @@ export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const principal = await requireActiveProfile();
-  const health = await getSystemHealth();
+  const [health, approvals] = await Promise.all([
+    getSystemHealth(),
+    getPendingApprovalsSummary(principal),
+  ]);
   const canViewAudit = principal.permissions.has("governance.audit.view");
 
-  const recentActivity = canViewAudit ? await getAuditEvents({ pageSize: 10 }) : null;
+  let recentActivity: Awaited<ReturnType<typeof getAuditEvents>> | null = null;
+  let auditQueryError = false;
+  if (canViewAudit) {
+    try {
+      recentActivity = await getAuditEvents({ pageSize: 10 });
+    } catch {
+      auditQueryError = true;
+    }
+  }
 
-  const availableModules = NAVIGATION.flatMap((group) => group.items).filter((item) => item.status === "ready");
+  const canManagement = principal.permissions.has("portal.management.view");
+  const canOperations = principal.permissions.has("portal.operations.view");
   const displayName =
     principal.profile.display_name ??
     (principal.employee ? employeeFullName(principal.employee) : principal.user.email);
@@ -46,7 +50,7 @@ export default async function DashboardPage() {
     <div>
       <PageHeader
         title={`Welcome, ${displayName}`}
-        description="Delivered so far: identity and governance, master data, procurement, inventory and production, and quality management. Sales, export, treasury and financial dashboards appear once those modules are implemented with verified data."
+        description="Delivered so far: identity and governance, master data, procurement, inventory and production, quality management, and Wave 1 dual-portal security foundations."
         breadcrumbs={[{ label: "Dashboard" }]}
         badge={
           <Badge tone="brand" dot>
@@ -54,27 +58,55 @@ export default async function DashboardPage() {
           </Badge>
         }
         actions={
-          principal.permissions.has("access.accounts.view") ? (
-            <Link href="/administration/users" className={buttonVariants({ variant: "primary", size: "sm" })}>
-              Manage access
-            </Link>
-          ) : null
+          <div className="flex flex-wrap items-center gap-2">
+            {canManagement && (
+              <Link href="/management" className={buttonVariants({ variant: "secondary", size: "sm" })}>
+                Management Portal
+              </Link>
+            )}
+            {canOperations && (
+              <Link href="/operations" className={buttonVariants({ variant: "secondary", size: "sm" })}>
+                Operations Portal
+              </Link>
+            )}
+            {principal.permissions.has("access.accounts.view") && (
+              <Link href="/administration/users" className={buttonVariants({ variant: "primary", size: "sm" })}>
+                Manage access
+              </Link>
+            )}
+          </div>
         }
       />
+
+      {(health.checks.database !== "ok" || approvals.hasError || auditQueryError) && (
+        <div className="mb-4">
+          <Alert tone="danger" title="Database connectivity or query error">
+            {health.checks.database !== "ok"
+              ? `Database health check reported "${health.checks.database}". Metrics below reflect live query failures rather than zero placeholders.`
+              : approvals.errorMessage ??
+                "Recent activity could not be retrieved from the database. Retry shortly."}
+          </Alert>
+        </div>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           label="Account status"
           value={principal.profile.is_active ? "Active" : "Inactive"}
-          hint="Enforced on every request"
+          hint={principal.requiresMfa ? "Privileged MFA (AAL2) verified" : "Enforced on every request"}
           icon={CheckCircle2}
           tone="brand"
         />
         <MetricCard
-          label="Effective permissions"
-          value={String(principal.permissions.size)}
-          hint={`Across ${principal.roles.length} role${principal.roles.length === 1 ? "" : "s"}`}
-          icon={ShieldCheck}
+          label="Pending approvals"
+          value={approvals.total === null ? "Unavailable" : String(approvals.total)}
+          hint={
+            approvals.hasError
+              ? "Live database query failed"
+              : "Live requisitions, delegations & QA reviews"
+          }
+          icon={ClipboardList}
+          tone={approvals.hasError ? "danger" : "brand"}
         />
         <MetricCard
           label="Database"
@@ -84,10 +116,10 @@ export default async function DashboardPage() {
           tone={health.checks.database === "ok" ? "brand" : "danger"}
         />
         <MetricCard
-          label="Available modules"
-          value={`${availableModules.length} of ${NAVIGATION.flatMap((group) => group.items).length}`}
-          hint="Remaining modules are scheduled for later phases"
-          icon={Activity}
+          label="Effective permissions"
+          value={String(principal.permissions.size)}
+          hint={`Across ${principal.roles.length} role${principal.roles.length === 1 ? "" : "s"}`}
+          icon={ShieldCheck}
         />
       </div>
 

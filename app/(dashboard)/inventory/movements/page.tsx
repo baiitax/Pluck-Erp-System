@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { History } from "lucide-react";
+import { LuHistory as History } from "react-icons/lu";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { FilterBar } from "@/components/shared/filter-bar";

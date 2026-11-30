@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ChevronDown, LogOut, UserRound } from "lucide-react";
+import { LuChevronDown as ChevronDown, LuLogOut as LogOut, LuUserRound as UserRound } from "react-icons/lu";
 
 import { getInitials } from "@/lib/utils";
 

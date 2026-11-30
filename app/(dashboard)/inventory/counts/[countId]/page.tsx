@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ClipboardCheck } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuClipboardCheck as ClipboardCheck } from "react-icons/lu";
 
 import {
   decideCountAction,

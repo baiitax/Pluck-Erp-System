@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Building2, CalendarDays, IdCard, Mail, Phone, ShieldCheck } from "lucide-react";
+import { LuBuilding2 as Building2, LuCalendarDays as CalendarDays, LuIdCard as IdCard, LuMail as Mail, LuPhone as Phone, LuShieldCheck as ShieldCheck } from "react-icons/lu";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { AccountStatusBadge, EmploymentStatusBadge } from "@/components/shared/status-badge";

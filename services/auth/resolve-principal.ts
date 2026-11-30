@@ -1,12 +1,13 @@
 import "server-only";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { isPermissionCode, type PermissionCode } from "@/lib/permissions/definitions";
+import { isSessionTokenRevoked, parseJwtClaims, type AssuranceLevel } from "@/lib/auth/jwt";
+import { isPermissionCode, roleRequiresMfa, type PermissionCode } from "@/lib/permissions/definitions";
 import type { AuthResolution, AuthenticatedUser, SessionUser } from "@/types/auth.types";
 import type { RoleAssignment } from "@/types/permission.types";
 import type { Employee, Profile } from "@/types/database.types";
 
-type RoleRow = { id: string; code: string; name: string; is_active: boolean };
+type RoleRow = { id: string; code: string; name: string; is_active: boolean; requires_mfa?: boolean };
 
 /**
  * Resolves the current Supabase Auth user into an ERP principal.
@@ -28,6 +29,11 @@ export async function resolveCurrentPrincipal(): Promise<AuthResolution> {
   }
 
   const authUser = authData.user;
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  const jwtClaims = parseJwtClaims(session?.access_token);
+
   const sessionUser: SessionUser = {
     id: authUser.id,
     email: authUser.email ?? "",
@@ -80,13 +86,8 @@ export async function resolveCurrentPrincipal(): Promise<AuthResolution> {
     };
   }
 
-  // Application-level session revocation: a stamp newer than the session's sign-in time means
-  // every existing session for this account has been revoked.
-  if (
-    profile.sessions_valid_after &&
-    sessionUser.lastSignInAt &&
-    new Date(sessionUser.lastSignInAt).getTime() < new Date(profile.sessions_valid_after).getTime()
-  ) {
+  // DEF-003: Per-token revocation check against verified JWT `iat` (never `lastSignInAt`).
+  if (isSessionTokenRevoked(jwtClaims.iatMs, profile.sessions_valid_after)) {
     return {
       status: "unauthenticated",
       reason: "sessions_revoked",
@@ -118,7 +119,28 @@ export async function resolveCurrentPrincipal(): Promise<AuthResolution> {
     };
   }
 
-  const { roles, permissions } = await loadRoleAssignments(supabase, authUser.id);
+  const { roles, permissions, requiresMfa } = await loadRoleAssignments(supabase, authUser.id);
+
+  // AD-03: Enforce mandatory AAL2 MFA for the 6 approved privileged system roles.
+  const aalResult = await supabase.auth.mfa
+    .getAuthenticatorAssuranceLevel()
+    .catch(() => ({ data: null, error: null }));
+  const currentAal: AssuranceLevel =
+    aalResult.data?.currentLevel === "aal2" || jwtClaims.aal === "aal2" ? "aal2" : "aal1";
+  const nextAal = aalResult.data?.nextLevel ?? null;
+  const mfaVerified = !requiresMfa || currentAal === "aal2";
+
+  if (!mfaVerified) {
+    return {
+      status: "unauthenticated",
+      reason: "mfa_required",
+      mfaSetupRequired: nextAal !== "aal2",
+      message:
+        nextAal !== "aal2"
+          ? "Your privileged role requires multi-factor authentication. Set up an authenticator app to continue."
+          : "Your privileged role requires MFA verification (AAL2) before accessing ERP data.",
+    };
+  }
 
   const principal: AuthenticatedUser = {
     user: sessionUser,
@@ -126,6 +148,10 @@ export async function resolveCurrentPrincipal(): Promise<AuthResolution> {
     employee,
     roles,
     permissions,
+    aal: currentAal,
+    requiresMfa,
+    mfaVerified,
+    tokenIssuedAt: jwtClaims.iatMs ? new Date(jwtClaims.iatMs).toISOString() : null,
   };
 
   return { status: "authenticated", principal };
@@ -136,7 +162,7 @@ type ServerClient = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 export async function loadRoleAssignments(
   supabase: ServerClient,
   userId: string,
-): Promise<{ roles: RoleAssignment[]; permissions: Set<PermissionCode> }> {
+): Promise<{ roles: RoleAssignment[]; permissions: Set<PermissionCode>; requiresMfa: boolean }> {
   const { data: assignments } = await supabase
     .from("user_roles")
     .select("id, role_id, user_id, assigned_at, assigned_by, expires_at, is_active")
@@ -150,14 +176,14 @@ export async function loadRoleAssignments(
   });
 
   if (liveAssignments.length === 0) {
-    return { roles: [], permissions: new Set() };
+    return { roles: [], permissions: new Set(), requiresMfa: false };
   }
 
   const roleIds = [...new Set(liveAssignments.map((assignment) => assignment.role_id))];
 
   const { data: roleRows } = await supabase
     .from("roles")
-    .select("id, code, name, is_active")
+    .select("id, code, name, is_active, requires_mfa")
     .in("id", roleIds)
     .eq("is_active", true)
     .returns<RoleRow[]>();
@@ -208,5 +234,6 @@ export async function loadRoleAssignments(
     }
   }
 
-  return { roles, permissions };
+  const requiresMfa = activeRoles.some((r) => Boolean(r.requires_mfa) || roleRequiresMfa(r.code));
+  return { roles, permissions, requiresMfa };
 }

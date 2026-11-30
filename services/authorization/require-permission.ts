@@ -14,13 +14,22 @@ export async function requirePermission(permission: PermissionCode): Promise<Aut
   return principal;
 }
 
-/** Throws unless there is a live, active ERP profile for the caller. */
+/** Throws unless there is a live, active ERP profile (with AAL2 MFA if privileged) for the caller. */
 export async function requireActiveProfile(): Promise<AuthenticatedUser> {
   const resolution = await resolveCurrentPrincipal();
   if (resolution.status !== "authenticated") {
+    const code =
+      resolution.reason === "no_session" || resolution.reason === "sessions_revoked"
+        ? "UNAUTHENTICATED"
+        : resolution.reason === "mfa_required"
+          ? "FORBIDDEN"
+          : "ACCOUNT_INACTIVE";
+    throw new AppError(code, resolution.message);
+  }
+  if (resolution.principal.requiresMfa && !resolution.principal.mfaVerified) {
     throw new AppError(
-      resolution.reason === "no_session" ? "UNAUTHENTICATED" : "ACCOUNT_INACTIVE",
-      resolution.message,
+      "FORBIDDEN",
+      "Your privileged role requires verified multi-factor authentication (AAL2).",
     );
   }
   return resolution.principal;

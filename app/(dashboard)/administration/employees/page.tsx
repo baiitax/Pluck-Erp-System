@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { IdCard, ShieldAlert, UserRoundPlus } from "lucide-react";
+import { LuIdCard as IdCard, LuShieldAlert as ShieldAlert, LuUserRoundPlus as UserRoundPlus } from "react-icons/lu";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";

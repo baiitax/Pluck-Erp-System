@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, ClipboardCheck, KeyRound, ShieldCheck, UserCog, UsersRound } from "lucide-react";
+import { LuBuilding2 as Building2, LuClipboardCheck as ClipboardCheck, LuKeyRound as KeyRound, LuShieldCheck as ShieldCheck, LuUserCog as UserCog, LuUsersRound as UsersRound } from "react-icons/lu";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";

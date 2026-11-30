@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { FileText, Paperclip } from "lucide-react";
+import { LuFileText as FileText, LuPaperclip as Paperclip } from "react-icons/lu";
 
 import { ActionForm } from "@/components/procurement/action-form";
 import { Alert } from "@/components/ui/alert";

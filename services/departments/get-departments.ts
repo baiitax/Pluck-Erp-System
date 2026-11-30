@@ -1,5 +1,7 @@
 import "server-only";
 
+import { requirePermission } from "@/services/authorization";
+
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { buildTree, type TreeNode } from "@/lib/organization/tree";
 import type { Department } from "@/types/database.types";
@@ -14,6 +16,7 @@ const SELECT =
   "*, head:employees!departments_department_head_employee_id_fkey(id, first_name, last_name, employee_number), parent:departments!departments_parent_department_id_fkey(id, name)";
 
 export async function getDepartments(): Promise<Department[]> {
+  await requirePermission("employees.department.view");
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("departments")
@@ -25,6 +28,7 @@ export async function getDepartments(): Promise<Department[]> {
 }
 
 export async function getDepartmentsWithMeta(): Promise<DepartmentWithMeta[]> {
+  await requirePermission("employees.department.view");
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("departments")
@@ -40,6 +44,7 @@ export async function getDepartmentsWithMeta(): Promise<DepartmentWithMeta[]> {
 
 /** Headcount per department, counting live employment only. */
 export async function getDepartmentHeadcounts(): Promise<Map<string, number>> {
+  await requirePermission("employees.department.view");
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("employees")

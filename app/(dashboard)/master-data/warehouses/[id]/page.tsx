@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Layers } from "lucide-react";
+import { LuLayers as Layers } from "react-icons/lu";
 
 import { DetailList } from "@/components/master-data/detail-list";
 import { RecordFormDialog } from "@/components/master-data/record-form-dialog";

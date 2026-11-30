@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CircleDashed, Lock } from "lucide-react";
+import { LuCircleDashed as CircleDashed, LuLock as Lock } from "react-icons/lu";
 
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";

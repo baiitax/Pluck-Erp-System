@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CreditCard, History, MapPin, ShieldAlert, Users } from "lucide-react";
+import { LuCreditCard as CreditCard, LuHistory as History, LuMapPin as MapPin, LuShieldAlert as ShieldAlert, LuUsers as Users } from "react-icons/lu";
 
 import { ConfirmActionButton } from "@/components/master-data/confirm-action-button";
 import { DetailList } from "@/components/master-data/detail-list";

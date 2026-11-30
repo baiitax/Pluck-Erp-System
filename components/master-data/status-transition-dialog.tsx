@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { ArrowRightLeft } from "lucide-react";
+import { LuArrowRightLeft as ArrowRightLeft } from "react-icons/lu";
 import { toast } from "sonner";
 
 import { useServerForm } from "@/components/forms/use-server-form";

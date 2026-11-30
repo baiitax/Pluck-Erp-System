@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Loader2, Save, Search } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuSave as Save, LuSearch as Search } from "react-icons/lu";
 import { toast } from "sonner";
 
 import { Alert } from "@/components/ui/alert";

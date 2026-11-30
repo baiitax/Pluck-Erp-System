@@ -143,6 +143,7 @@ export interface Database {
         description: string | null;
         is_system_role: boolean;
         is_active: boolean;
+        requires_mfa: boolean;
         created_at: string;
         updated_at: string;
         category: RoleCategory;
@@ -2316,6 +2317,23 @@ export interface Database {
         voided_at: string | null;
         voided_by: string | null;
         void_reason: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      documents: TableDef<{
+        id: string;
+        bucket_id: string;
+        object_path: string;
+        original_filename: string;
+        mime_type: string;
+        size_bytes: number;
+        sha256_checksum: string | null;
+        entity_type: string;
+        entity_id: string | null;
+        title: string | null;
+        description: string | null;
+        uploaded_by: string | null;
+        archived_at: string | null;
         created_at: string;
         updated_at: string;
       }>;

@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import type { IconType as LucideIcon } from "react-icons";
 
 export function EmptyState({
   icon: Icon,

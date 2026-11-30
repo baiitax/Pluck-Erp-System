@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Trash2 } from "lucide-react";
+import { LuTrash2 as Trash2 } from "react-icons/lu";
 import { toast } from "sonner";
 
 import { useServerForm } from "@/components/forms/use-server-form";

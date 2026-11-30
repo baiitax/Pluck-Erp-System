@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Boxes, History, Package, Ruler, SlidersHorizontal, Tags } from "lucide-react";
+import { LuBoxes as Boxes, LuHistory as History, LuPackage as Package, LuRuler as Ruler, LuSlidersHorizontal as SlidersHorizontal, LuTags as Tags } from "react-icons/lu";
 
 import { ConfirmActionButton } from "@/components/master-data/confirm-action-button";
 import { DetailList } from "@/components/master-data/detail-list";

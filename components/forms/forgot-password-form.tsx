@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Loader2, Mail } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuMail as Mail } from "react-icons/lu";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
